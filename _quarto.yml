@@ -122,7 +122,8 @@ format:
         \fancyfoot[LE,RO]{\thepage}
         
         % Custom center footer text
-        \fancyfoot[C]{\textcolor{gray}{\scriptsize \textit{Questo è un libro in fase di scrittura. Ultimo rendering: \today\ \currenttime}. \\ Per aggiornamenti visita: \url{giorgioarcara.github.io/oip-book}}}
+        \fancyfoot[C]{\textcolor{gray}{\scriptsize \textit{Questo è un libro in fase di scrittura. Ultimo rendering: \today\ \currenttime}. \\ Per aggiornamenti visita: \href{https://giorgioarcara.github.io/oip-book}{giorgioarcara.github.io/oip-book}}}
+        % (\href e non \url: nel piè di pagina \url può mandare xelatex in un ciclo infinito sul trattino di "oip-book")
         
         % Remove numbering and labels from parts
         \renewcommand*{\thepart}{} 
