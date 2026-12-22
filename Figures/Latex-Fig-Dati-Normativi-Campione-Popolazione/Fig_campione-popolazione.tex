@@ -1,0 +1,53 @@
+\documentclass[tikz]{standalone}
+
+\usepackage{tikz}
+\usetikzlibrary{spy, calc, arrows.meta, positioning}
+\definecolor{steelblue}{RGB}{70,130,180}
+
+\begin{document}
+
+% Centro (definiti fuori dalla tikzpicture, perch\'e spy li usa alla fine). Centro e semiassi dell'ellisse che delimita il campione
+\def\cx{3.2}
+\def\cy{1.6}
+\def\ea{1.3}
+\def\eb{0.85}
+
+
+\begin{tikzpicture}[
+    spy using outlines={circle, magnification=2.2, size=6.4cm, connect spies, color=steelblue, very thick},
+    label/.style={font=\LARGE\bfseries, text=black!75},
+    note/.style={font=\Large\itshape, text=black!60, align=center}
+]
+
+% --- Popolazione: nuvola di puntini (posizioni pseudo-casuali riproducibili) ---
+
+\pgfmathsetseed{2026}
+\foreach \i in {1,...,650} {
+    \pgfmathsetmacro{\x}{9.6*rnd}
+    \pgfmathsetmacro{\y}{5.6*rnd}
+    % i puntini dentro l'ellisse fanno parte del campione e sono pi\`u scuri
+    \pgfmathsetmacro{\dentro}{((\x-\cx)/\ea)^2 + ((\y-\cy)/\eb)^2 < 1 ? 1 : 0}
+    \ifdim \dentro pt > 0.5pt
+        \fill[black!80] (\x,\y) circle (0.055);
+    \else
+        \fill[black!25] (\x,\y) circle (0.055);
+    \fi
+}
+
+% Contorno della popolazione e ellisse del campione
+\draw[black!45, thick, rounded corners=12pt] (-0.25,-0.25) rectangle (9.85,5.85);
+\draw[color=steelblue, line width=2pt] (\cx,\cy) ellipse ({\ea} and {\eb});
+
+\node[label, anchor=south west] at (-0.25,5.95) {Popolazione};
+
+% --- Ingrandimento del campione ---
+% (i nodi di spy vengono disegnati alla fine: le etichette usano coordinate esplicite,
+%  centro (15.2, 2.8) e raggio 3.2 cm)
+\spy on (\cx,\cy) in node at (15.2,2.8);
+\node[label, anchor=south] at (15.2,6.25) {Campione};
+
+\node[note, anchor=north] at (15.2,-0.65) {i dati normativi sono raccolti\\ solo su questa porzione};
+
+\end{tikzpicture}
+
+\end{document}
