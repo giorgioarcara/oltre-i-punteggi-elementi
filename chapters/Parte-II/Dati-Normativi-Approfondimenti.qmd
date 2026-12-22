@@ -14,32 +14,13 @@ f2 <- function(v) formatC(v, format = "f", digits = 2)
 
 ## Funzioni di supporto {#funzioni-supporto}
 
-Alcuni calcoli usati negli esempi (il metodo Beta, il bootstrap e la media e la deviazione standard di una popolazione con distribuzione Beta) non sono discussi nel dettaglio nel testo. Per non appesantire i blocchi di codice, li raccogliamo qui in tre funzioni, che vengono poi richiamate negli esempi.
+Alcuni calcoli usati negli esempi (il bootstrap e la media e la deviazione standard di una popolazione con distribuzione Beta) non sono discussi nel dettaglio nel testo. Per non appesantire i blocchi di codice, li raccogliamo qui in due funzioni, che vengono poi richiamate negli esempi. Nelle simulazioni, la distribuzione Beta (funzioni `rbeta()` e `beta_pop_mean_sd()`) serve solo a generare punteggi con un effetto soffitto: non ha nulla a che vedere con i metodi per calcolare gli intervalli.
 
 ```{r}
 #| label: funzioni-supporto
 #| echo: true
 #| code-fold: true
 #| code-summary: "Mostra il codice delle funzioni di supporto"
-
-# Intervallo di confidenza per un percentile con il metodo Beta
-# (come in Facchin et al., 2026)
-ci_beta <- function(scores, p, level = 0.95) {
-  N <- length(scores)
-  alpha <- 1 - level
-  # stima del percentile (quantile di tipo 5)
-  estimate <- as.numeric(quantile(scores, probs = p, type = 5))
-  # posizione i del percentile stimato nel campione ordinato
-  i <- sum(scores <= estimate)
-  # limiti in termini di proporzione (ranghi percentili plausibili):
-  # quantile 0.025 della Beta(i, N + 1 - i) e quantile 0.975
-  # della Beta(i + 1, N - i), associata all'osservazione successiva
-  p_lower <- if (i == 0) 0 else qbeta(alpha / 2, i, N - i + 1)
-  p_upper <- if (i == N) 1 else qbeta(1 - alpha / 2, i + 1, N - i)
-  # ritrasformazione delle due proporzioni in punteggi del campione
-  c(lower = as.numeric(quantile(scores, probs = p_lower, type = 5)),
-    upper = as.numeric(quantile(scores, probs = p_upper, type = 5)))
-}
 
 # Intervallo di confidenza per un percentile con il bootstrap
 ci_bootstrap <- function(scores, p, level = 0.95, B = 5000, seed = 2026) {
@@ -367,11 +348,7 @@ Le due prospettive sono due facce dello stesso problema. Il numero di persone de
 
 ### Intervallo intorno al rango percentile {#ic-rango-percentile}
 
-Il rango percentile è una proporzione moltiplicata per 100 e si possono quindi usare i metodi per gli intervalli di confidenza delle proporzioni. Crawford e colleghi propongono di considerare come numero di "successi" $x = m + 0.5k$ (il numeratore della definizione C) su $N$ persone e di usare il metodo di Clopper-Pearson `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}. I limiti dell'intervallo di confidenza al 95% per la proporzione si ottengono dalla distribuzione Beta:
-
-$$\text{limite inferiore} = B_{0.025}(x,\; N - x + 1) \qquad \text{limite superiore} = B_{0.975}(x + 1,\; N - x)$$
-
-dove $B_q(a, b)$ indica il quantile $q$ di una distribuzione Beta con parametri $a$ e $b$ (in `R`, `qbeta(q, a, b)`). Moltiplicando i due limiti per 100 si ottiene l'intervallo per il rango percentile.
+Il rango percentile è una proporzione moltiplicata per 100 e si possono quindi usare i metodi per gli intervalli di confidenza delle proporzioni. Crawford e colleghi propongono di considerare come numero di "successi" $x = m + 0.5k$ (il numeratore della definizione C) su $N$ persone e di usare il metodo di Clopper-Pearson `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}. Il metodo si basa sulla distribuzione binomiale. Il limite inferiore dell'intervallo di confidenza al 95% è il valore più basso della proporzione ancora compatibile con i dati: se la vera proporzione fosse ancora più bassa, ottenere $x$ o più "successi" su $N$ avrebbe una probabilità inferiore al 2.5%. Analogamente, il limite superiore è il valore più alto ancora compatibile: se la vera proporzione fosse più alta, ottenere $x$ o meno "successi" avrebbe una probabilità inferiore al 2.5%. Crawford e colleghi trovano questi due valori con una procedura di ricerca; in `R` lo stesso calcolo è svolto dalla funzione `binom.test()`. Moltiplicando i due limiti per 100 si ottiene l'intervallo per il rango percentile.
 
 ```{r}
 #| label: calcoli-ic-crawford
@@ -382,8 +359,17 @@ m_cr <- 10
 k_cr <- 4
 x_cr <- m_cr + 0.5 * k_cr
 rank_cr <- 100 * x_cr / N_cr
-lower_cr <- 100 * qbeta(0.025, x_cr, N_cr - x_cr + 1)
-upper_cr <- 100 * qbeta(0.975, x_cr + 1, N_cr - x_cr)
+ci_cr <- 100 * binom.test(x_cr, N_cr)$conf.int
+lower_cr <- ci_cr[1]
+upper_cr <- ci_cr[2]
+
+# Intervalli di credibilità bayesiani (prior di Jeffreys)
+cred_cr <- 100 * qbeta(c(0.025, 0.975), 0.5 + x_cr, 0.5 + N_cr - x_cr)
+i_cr <- 0:k_cr
+mix_cdf_cr <- function(q) mean(pbeta(q, 0.5 + m_cr + i_cr, 0.5 + N_cr - m_cr - i_cr))
+cred_mix_cr <- 100 * c(
+  uniroot(function(q) mix_cdf_cr(q) - 0.025, c(0, 1), tol = 1e-10)$root,
+  uniroot(function(q) mix_cdf_cr(q) - 0.975, c(0, 1), tol = 1e-10)$root)
 ```
 
 Nell'esempio di Crawford e colleghi, un paziente ottiene un punteggio che, in un campione normativo di $N = `r N_cr`$ persone, è ottenuto anche da $k = `r k_cr`$ persone, mentre $m = `r m_cr`$ persone ottengono un punteggio inferiore. Quindi $x = `r m_cr` + 0.5 \times `r k_cr` = `r x_cr`$ e il rango percentile è $\frac{`r x_cr`}{`r N_cr`} \times 100 = `r rank_cr`$. L'intervallo di confidenza al 95% va da `r f2(lower_cr)` a `r f2(upper_cr)`.
@@ -404,19 +390,65 @@ k <- 4     # persone con lo stesso punteggio
 x <- m + 0.5 * k          # "successi" secondo la definizione C
 x / N * 100               # rango percentile: 15
 
-# Intervallo di confidenza al 95% (Clopper-Pearson, in forma Beta)
-lower_limit <- qbeta(0.025, x, N - x + 1) * 100
-upper_limit <- qbeta(0.975, x + 1, N - x) * 100
-round(c(lower_limit, upper_limit), 2)   # 8.00 e 24.74
+# Intervallo di confidenza al 95% (Clopper-Pearson) con binom.test().
+# binom.test() accetta solo un numero intero di "successi": con un numero
+# dispari di persone con lo stesso punteggio (k), x non è intero e serve
+# la procedura di ricerca descritta da Crawford et al. (2009, Appendice A.4)
+ci_cp <- binom.test(x, N)$conf.int * 100
+round(as.numeric(ci_cp), 2)   # 8.00 e 24.74
 ```
 
 Il metodo appena descritto non tiene conto di tutta l'incertezza dovuta ai punteggi uguali. Per questo Crawford e colleghi propongono alcune varianti `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}:
 
 - **variante per i ties**: tra le $k$ persone con lo stesso punteggio, quelle che sul punteggio continuo sottostante si collocherebbero sotto il paziente possono essere da 0 a $k$, e le $k + 1$ possibilità sono considerate ugualmente probabili. Il limite inferiore si ottiene cercando la distribuzione binomiale $\text{Bin}(N, p)$ che ha come quantile 0.025 la media delle $k + 1$ probabilità che il numero di "successi" sia minore di $m, m + 1, \dots, m + k$; analogamente per il limite superiore. Nell'esempio l'intervallo diventa leggermente più ampio: da 7.39 a 25.48;
-- **variante mid-p**: il metodo di Clopper-Pearson è spesso considerato troppo conservativo; la variante mid-p usa metà della probabilità del risultato osservato invece della probabilità intera, e nell'esempio dà un intervallo da 7.79 a 24.86;
-- **versione bayesiana**: con una distribuzione a priori non informativa (la prior di Jeffreys, $\text{Beta}(0.5,\; 0.5)$) e in assenza di ties, la distribuzione a posteriori della proporzione è $\text{Beta}(0.5 + x,\; 0.5 + N - x)$, dove $x$ è il numero di persone con un punteggio inferiore. I suoi quantili 0.025 e 0.975 formano un _intervallo di credibilità_, che, a differenza dell'intervallo di confidenza, si può interpretare come l'intervallo che contiene il valore della popolazione con probabilità del 95%.
+- **variante mid-p**: il metodo di Clopper-Pearson è spesso considerato troppo conservativo; la variante mid-p usa metà della probabilità del risultato osservato invece della probabilità intera, e nell'esempio dà un intervallo da 7.79 a 24.86.
 
 <!-- TODO: dettagli formali delle varianti (Appendix A.1, A.2, A.4 di Crawford et al., 2009) e codice R. -->
+
+#### Intervallo di credibilità bayesiano {#ic-rango-bayesiano}
+
+Crawford e colleghi propongono anche un'alternativa bayesiana `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}. Nell'approccio bayesiano la proporzione della popolazione con un punteggio inferiore a quello della persona da valutare è trattata come una quantità incerta, descritta da una distribuzione di probabilità. Prima di osservare i dati, questa distribuzione (la distribuzione _a priori_) esprime ciò che si sa della proporzione. Crawford e colleghi assumono di non sapere nulla e usano una distribuzione a priori non informativa, la _prior di Jeffreys_, cioè una distribuzione Beta con entrambi i parametri pari a 0.5. Combinando la distribuzione a priori con i dati ($x$ "successi" su $N$, con $x = m + 0.5k$ come sopra) si ottiene la distribuzione _a posteriori_, che è anch'essa una distribuzione Beta:
+
+$$\text{Beta}(0.5 + x,\; 0.5 + N - x)$$
+
+I suoi quantili 0.025 e 0.975 (in `R`, `qbeta()`) formano un _intervallo di credibilità_ al 95%. A differenza dell'intervallo di confidenza, l'intervallo di credibilità si può interpretare come l'intervallo che contiene la proporzione della popolazione con probabilità del 95% (si veda il [Capitolo 3](../Dati-Normativi.qmd#intervalli-confidenza)). Nell'esempio, l'intervallo per il rango percentile va da `r f2(cred_cr[1])` a `r f2(cred_cr[2])`, un po' più stretto di quello di Clopper-Pearson (da `r f2(lower_cr)` a `r f2(upper_cr)`).
+
+Anche i limiti di Clopper-Pearson si possono scrivere come quantili di una distribuzione Beta: il limite inferiore è il quantile 0.025 della $\text{Beta}(x,\; N - x + 1)$ e il limite superiore è il quantile 0.975 della $\text{Beta}(x + 1,\; N - x)$ `(\cite{lyles2020calibrated})`{=latex}`(Lyles et al., 2020)`{=html}. Scritti in questa forma, i due metodi sono facili da confrontare: per il limite inferiore Clopper-Pearson aggiunge ai dati un "insuccesso" e per il limite superiore un "successo", mentre l'intervallo di Jeffreys aggiunge mezzo "successo" e mezzo "insuccesso" per entrambi i limiti. Per questo l'intervallo di Jeffreys è più stretto: Clopper-Pearson garantisce una copertura almeno pari a quella dichiarata, a costo di intervalli più ampi, mentre l'intervallo di Jeffreys ha una copertura in media vicina a quella dichiarata `(\cite{lyles2020calibrated})`{=latex}`(Lyles et al., 2020)`{=html}.
+
+Come nel caso dell'intervallo di confidenza, Crawford e colleghi propongono una versione che tiene conto dei ties. Delle $k$ persone con lo stesso punteggio, quelle che si collocherebbero sotto la persona da valutare possono essere $i = 0, 1, \dots, k$, tutte ugualmente probabili. La distribuzione a posteriori diventa quindi la media di $k + 1$ distribuzioni Beta, $\text{Beta}(0.5 + m + i,\; 0.5 + N - m - i)$, e i limiti sono i suoi quantili 0.025 e 0.975. Nell'esempio, l'intervallo di credibilità diventa da `r f2(cred_mix_cr[1])` a `r f2(cred_mix_cr[2])` (Crawford e colleghi riportano 24.77 come limite superiore: la piccola differenza dipende dalla precisione della procedura di ricerca).
+
+<!-- NOTA GIORGIO: nel testo principale (sezione "Bayesian credible intervals", p. 1183) Crawford et al. (2009) riportano per la versione bayesiana con ties l'intervallo 7.39-25.48, che è invece il risultato della variante classica per i ties (p. 1181). L'Appendice A.3 (p. 1193) riporta 7.86-24.77 "as reported in the text", e il calcolo in R dà 7.86-24.76: sembra un refuso nel testo dell'articolo. -->
+
+#### In R
+
+Il codice seguente replica gli intervalli di credibilità dell'esempio di Crawford e colleghi (con gli stessi `N`, `m`, `k` e `x` del codice precedente).
+
+```{r}
+#| label: codice-ic-bayesiano
+#| echo: true
+
+# --- Intervallo di credibilità bayesiano (Crawford et al., 2009) -------
+# Prior di Jeffreys Beta(0.5, 0.5): la distribuzione a posteriori è
+# Beta(0.5 + x, 0.5 + N - x); i limiti sono i suoi quantili 0.025 e 0.975
+cred_jeffreys <- qbeta(c(0.025, 0.975), 0.5 + x, 0.5 + N - x) * 100
+round(cred_jeffreys, 2)   # 8.47 e 24.01
+
+# Limiti di Clopper-Pearson scritti come quantili Beta (Lyles et al., 2020):
+# coincidono con quelli di binom.test()
+cp_beta <- c(qbeta(0.025, x, N - x + 1), qbeta(0.975, x + 1, N - x)) * 100
+round(cp_beta, 2)         # 8.00 e 24.74
+
+# --- Versione per i ties: media di k + 1 distribuzioni Beta ------------
+# x = m + i, con i = 0, 1, ..., k ugualmente probabili
+i <- 0:k
+# probabilità cumulata della distribuzione a posteriori (media delle k + 1 Beta)
+mixture_cdf <- function(q) mean(pbeta(q, 0.5 + m + i, 0.5 + N - m - i))
+# i limiti sono i valori di q in cui questa probabilità vale 0.025 e 0.975;
+# uniroot() trova il valore di q che azzera la differenza
+lower_mix <- uniroot(function(q) mixture_cdf(q) - 0.025, c(0, 1), tol = 1e-10)$root
+upper_mix <- uniroot(function(q) mixture_cdf(q) - 0.975, c(0, 1), tol = 1e-10)$root
+round(c(lower_mix, upper_mix) * 100, 2)   # 7.86 e 24.76
+```
 
 ### Intervallo intorno al percentile {#ic-percentile}
 
@@ -446,11 +478,12 @@ ci_binomial <- function(sorted_scores, p, level = 0.95) {
 
 ci5 <- ci_binomial(sorted_ic, 0.05)
 ci50 <- ci_binomial(sorted_ic, 0.50)
-ci5_beta <- ci_beta(scores_ic, 0.05)
 ci5_boot <- ci_bootstrap(scores_ic, 0.05)
 ```
 
-Facchin, Arcara e Priftis descrivono tre metodi per calcolare l'intervallo di confidenza intorno a un percentile `(\cite{facchin2026moving})`{=latex}`(Facchin et al., 2026)`{=html}. Tutti e tre sono non parametrici, cioè non richiedono assunzioni sulla forma della distribuzione dei punteggi.
+Presentiamo qui due metodi per calcolare l'intervallo di confidenza intorno a un percentile. Entrambi sono non parametrici, cioè non richiedono assunzioni sulla forma della distribuzione dei punteggi.
+
+<!-- TODO: verificare Facchin et al. (2026) prima di citarlo per i metodi (in particolare il "metodo Beta": nella bozza non ha una fonte, e l'attribuzione all'opzione "HM" di tolerance::nptol.int non regge, perché HM usa pbinom). -->
 
 **Metodo binomiale.** Si ordinano gli $N$ punteggi del campione dal più basso al più alto, indicando con $x_{(i)}$ l'$i$-esimo punteggio in ordine crescente. Il ragionamento è lo stesso per entrambi i limiti dell'intervallo:
 
@@ -468,13 +501,11 @@ Riprendiamo il campione simulato di `r n_ic` persone del Capitolo 3. Per il 5° 
 
 Poiché la distribuzione binomiale è discreta, la probabilità che $Y$ sia compreso tra `r ci5$y_inf` e `r ci5$y_sup` (e quindi la copertura effettiva dell'intervallo) è del `r f1(100 * ci5$coverage)`% e non esattamente del 95%: il metodo garantisce una copertura _almeno_ pari a quella dichiarata. Questo metodo coincide con quello proposto da Wilks per i limiti di tolleranza non parametrici `(\cite{wilks1941determination})`{=latex}`(Wilks, 1941)`{=html}, su cui torneremo più avanti.
 
-**Metodo Beta.** Come nel metodo binomiale, $N$ è la numerosità del campione normativo (`r n_ic` persone nell'esempio) e $x_{(i)}$ è il punteggio che occupa la posizione $i$ quando i punteggi del campione sono ordinati dal più basso al più alto (ad esempio, $x_{(6)}$ è il sesto punteggio più basso). Il metodo sfrutta il fatto che, qualunque sia la distribuzione dei punteggi, la proporzione della popolazione con un punteggio inferiore a $x_{(i)}$ segue una distribuzione $\text{Beta}(i,\; N + 1 - i)$. Si parte quindi dalla posizione $i$ del percentile stimato nel campione e si calcolano due proporzioni: il limite inferiore è il quantile 0.025 della Beta associata a $x_{(i)}$, cioè $\text{Beta}(i,\; N + 1 - i)$, e il limite superiore è il quantile 0.975 della Beta associata all'osservazione successiva $x_{(i+1)}$, cioè $\text{Beta}(i + 1,\; N - i)$ (la stessa logica del metodo binomiale, in cui il limite superiore è l'osservazione successiva). Le due proporzioni sono ranghi percentili plausibili e vengono infine ritrasformate nei punteggi del campione corrispondenti (il calcolo completo è nella funzione `ci_beta()`, tra le [funzioni di supporto](#funzioni-supporto)). Nel campione simulato, l'intervallo per il 5° percentile va da `r f2(ci5_beta["lower"])` a `r f2(ci5_beta["upper"])`.
-
 **Bootstrap.** Si estraggono dal campione normativo, con reinserimento, migliaia di nuovi campioni della stessa numerosità, si calcola il percentile in ciascuno e si usano il 2.5° e il 97.5° percentile della distribuzione così ottenuta come limiti dell'intervallo (funzione `ci_bootstrap()`). Nel campione simulato (5000 ricampionamenti), l'intervallo per il 5° percentile va da `r f2(ci5_boot["lower"])` a `r f2(ci5_boot["upper"])`.
 
 #### In R
 
-Il codice seguente replica i tre metodi sul campione simulato di 120 persone.
+Il codice seguente replica i due metodi sul campione simulato di 120 persone.
 
 ```{r}
 #| label: codice-ic-percentile
@@ -506,24 +537,22 @@ c(norm_sorted[y_inf], norm_sorted[y_sup + 1])
 # Copertura effettiva: probabilità che Y sia compreso tra y_inf e y_sup
 pbinom(y_sup, N, p) - pbinom(y_inf - 1, N, p)
 
-# --- Metodo Beta (Facchin et al., 2026), con la funzione di supporto ---
-ci_beta(norm_dat, p = 0.05)
-
 # --- Bootstrap (5000 ricampionamenti), con la funzione di supporto ----
 ci_bootstrap(norm_dat, p = 0.05)
 ```
 
 ### Confronto tra metodi e tra percentili {#ic-confronto-metodi}
 
-Nei dati normativi italiani del MoCA analizzati da Facchin e colleghi, i metodi binomiale e Beta hanno prodotto intervalli molto simili, mentre il bootstrap ha prodotto intervalli molto più stretti `(\cite{facchin2026moving})`{=latex}`(Facchin et al., 2026)`{=html}.
+La @tbl-ic-metodi confronta i due metodi nel campione simulato.
+
+<!-- TODO: confronto sui dati normativi italiani del MoCA (Facchin et al., 2026), da aggiungere dopo aver verificato l'articolo pubblicato. -->
 
 | Metodo     | Limite inferiore            | Limite superiore            |
 |------------|-----------------------------|-----------------------------|
 | Binomiale  | `r f2(ci5$lower)`             | `r f2(ci5$upper)`             |
-| Beta       | `r f2(ci5_beta["lower"])`     | `r f2(ci5_beta["upper"])`     |
 | Bootstrap  | `r f2(ci5_boot["lower"])`     | `r f2(ci5_boot["upper"])`     |
 
-: Intervalli di confidenza al 95% per il 5° percentile nel campione simulato di 120 persone, calcolati con tre metodi. {#tbl-ic-metodi}
+: Intervalli di confidenza al 95% per il 5° percentile nel campione simulato di 120 persone, calcolati con due metodi. {#tbl-ic-metodi}
 
 <!-- TODO: commentare il confronto (@tbl-ic-metodi), in particolare perché il bootstrap tende a essere meno affidabile per percentili estremi con campioni piccoli (la distribuzione bootstrap di un percentile estremo è molto discreta). -->
 
