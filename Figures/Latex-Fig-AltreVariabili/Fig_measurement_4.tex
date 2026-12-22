@@ -25,13 +25,6 @@
 \node[block1, text width=3.8cm, right of=B, xshift=2.5cm] (C)
     {\textbf{Punteggio al test}};
 
-% Altre variabili block below Comportamento Osservabile (B)
-\node[block1, text width=4.6cm, below=1.5cm of B] (AV)
-    {\textbf{Altre variabili}\\
-     {\large (es.\ Ansia, Motivazione,\\
-     Fatica, altre funzioni\\
-     cognitive, etc.)}};
-
 % Draw double arrows between main blocks
 \draw[<->, thick] (A) -- (B);
 \draw[<->, thick] (B) -- (C);
@@ -39,13 +32,21 @@
 % Dashed line from Costrutto (A) to Punteggio (C)
 \draw[<->, dashed, thick, color=gray!70] (A) to[out=60, in=120] (C);
 
-% Arrow from Altre variabili to Comportamento Osservabile
-\draw[<->, thick] (AV.north) -- (B.south);
 
 
 
 % Add image below node A
 \node[below=0.5cm of A] (A_image) {\includegraphics[width=2.5cm]{mind.png}};
+
+% Altre variabili block below the brain image, kept apart from it so the image reads as tied to Costrutto
+\node[block1, text width=4.6cm, below=1.2cm of A_image] (AV)
+    {\textbf{Altre variabili}\\
+     {\large (es.\ Ansia, Motivazione,\\
+     Fatica, altre funzioni\\
+     cognitive, etc.)}};
+
+% Arrow from Altre variabili to Comportamento Osservabile
+\draw[<->, thick] (AV.east) to[out=0, in=-90] (B.south);
 
 % Add label below node C
 \node[below=1cm of C] (C_label) {22};
