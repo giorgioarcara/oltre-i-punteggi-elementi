@@ -2,7 +2,7 @@
 
 <!-- Bozza. Struttura prevista per i paragrafi della Parte II (si veda Diario di Sviluppo/APPROFONDIMENTI-TECNICI/Struttura-base.md): intuizioni (con codice R e simulazioni), aspetti formali, esempio completo. -->
 
-Questo capitolo approfondisce alcuni aspetti tecnici dei metodi statistici per i dati normativi introdotti nel [Capitolo 3](../Dati-Normativi.qmd#percentili-non-parametrici). Il capitolo è ancora in fase di stesura.
+Questo capitolo approfondisce alcuni aspetti tecnici dei metodi statistici per i dati normativi introdotti nel [Capitolo 3](../Dati-Normativi.qmd#percentili-non-parametrici). Il capitolo è ancora in fase di stesura. Gli esempi sono accompagnati da blocchi di codice `R` (funzioni di base, più tre [funzioni di supporto](#funzioni-supporto) definite all'inizio del capitolo) che replicano i risultati riportati nel testo.
 
 ```{r}
 #| label: setup-approfondimenti-dati-normativi
@@ -11,6 +11,285 @@ Questo capitolo approfondisce alcuni aspetti tecnici dei metodi statistici per i
 f1 <- function(v) formatC(v, format = "f", digits = 1)
 f2 <- function(v) formatC(v, format = "f", digits = 2)
 ```
+
+## Funzioni di supporto {#funzioni-supporto}
+
+Alcuni calcoli usati negli esempi (il metodo Beta, il bootstrap e la media e la deviazione standard di una popolazione con distribuzione Beta) non sono discussi nel dettaglio nel testo. Per non appesantire i blocchi di codice, li raccogliamo qui in tre funzioni, che vengono poi richiamate negli esempi.
+
+```{r}
+#| label: funzioni-supporto
+#| echo: true
+#| code-fold: true
+#| code-summary: "Mostra il codice delle funzioni di supporto"
+
+# Intervallo di confidenza per un percentile con il metodo Beta
+# (come in Facchin et al., 2026)
+ci_beta <- function(scores, p, level = 0.95) {
+  N <- length(scores)
+  alpha <- 1 - level
+  # stima del percentile (quantile di tipo 5)
+  estimate <- as.numeric(quantile(scores, probs = p, type = 5))
+  # posizione i del percentile stimato nel campione ordinato
+  i <- sum(scores <= estimate)
+  # limiti in termini di proporzione (ranghi percentili plausibili):
+  # quantile 0.025 della Beta(i, N + 1 - i) e quantile 0.975
+  # della Beta(i + 1, N - i), associata all'osservazione successiva
+  p_lower <- if (i == 0) 0 else qbeta(alpha / 2, i, N - i + 1)
+  p_upper <- if (i == N) 1 else qbeta(1 - alpha / 2, i + 1, N - i)
+  # ritrasformazione delle due proporzioni in punteggi del campione
+  c(lower = as.numeric(quantile(scores, probs = p_lower, type = 5)),
+    upper = as.numeric(quantile(scores, probs = p_upper, type = 5)))
+}
+
+# Intervallo di confidenza per un percentile con il bootstrap
+ci_bootstrap <- function(scores, p, level = 0.95, B = 5000, seed = 2026) {
+  set.seed(seed)
+  alpha <- 1 - level
+  # B nuovi campioni estratti con reinserimento dal campione normativo;
+  # in ciascuno si stima il percentile
+  boot_estimates <- replicate(B, quantile(sample(scores, replace = TRUE),
+                                          probs = p, type = 5))
+  # i limiti sono i quantili alpha/2 e 1 - alpha/2 delle stime bootstrap
+  c(lower = as.numeric(quantile(boot_estimates, alpha / 2)),
+    upper = as.numeric(quantile(boot_estimates, 1 - alpha / 2)))
+}
+
+# Media e deviazione standard di una popolazione di punteggi
+# distribuiti come max_score * Beta(a, b)
+beta_pop_mean_sd <- function(a, b, max_score = 30) {
+  c(mean = max_score * a / (a + b),
+    sd = max_score * sqrt(a * b / ((a + b)^2 * (a + b + 1))))
+}
+```
+
+## Punteggi z {#punteggi-z-approfondimento}
+
+### Calcolare i punteggi z {#calcolo-punteggi-z}
+
+Come visto nel [Capitolo 3](../Dati-Normativi.qmd#limiti-punteggi-z), il punteggio $z$ di una persona si ottiene sottraendo al suo punteggio $x$ la media del campione normativo $\bar{X}$ e dividendo per la deviazione standard del campione normativo $s$:
+
+$$z = \frac{x - \bar{X}}{s} \qquad s = \sqrt{\frac{\sum_{i=1}^{N} (x_i - \bar{X})^2}{N - 1}}$$
+
+La deviazione standard del campione si calcola dividendo per $N - 1$ e non per $N$, perché è una stima della deviazione standard della popolazione. È anche il modo in cui la calcola la funzione `sd()` di `R`.
+
+In `R` il punteggio $z$ si può calcolare direttamente con la formula oppure con la funzione `scale()`. Nell'esempio seguente il campione normativo (volutamente molto piccolo) ha media 10 e deviazione standard 2, come il Test A del Capitolo 3, e la persona da valutare ottiene 7.
+
+#### In R
+
+Il codice seguente calcola il punteggio $z$ dell'esempio, prima con la formula e poi con la funzione `scale()`.
+
+```{r}
+#| label: codice-punteggi-z
+#| echo: true
+
+# Campione normativo (8 persone) e punteggio della persona da valutare
+norm_dat <- c(7, 8, 9, 10, 10, 11, 12, 13)
+new_subj <- 7
+
+mean(norm_dat)   # media del campione normativo: 10
+sd(norm_dat)     # deviazione standard (con N - 1): 2
+
+# 1. Calcolo "manuale"
+z <- (new_subj - mean(norm_dat)) / sd(norm_dat)
+z                # -1.5
+
+# 2. Con scale(): applicata al solo campione normativo, standardizza
+#    i punteggi del campione stesso (media 0 e deviazione standard 1).
+#    Il risultato è una matrice, con media e deviazione standard usate
+#    salvate negli attributi "scaled:center" e "scaled:scale".
+z_norm_dat <- scale(norm_dat)
+z_norm_dat
+
+# 3. Con scale() per la persona da valutare: bisogna indicare
+#    la media e la deviazione standard del campione normativo
+z_new_subj <- scale(new_subj, center = mean(norm_dat), scale = sd(norm_dat))
+as.numeric(z_new_subj)    # -1.5, come nel calcolo manuale
+
+# Percentile corrispondente, SOLO se la distribuzione è normale
+pnorm(z) * 100           # circa 6.7
+# Punteggio z corrispondente al 5° percentile della distribuzione normale
+qnorm(0.05)              # -1.645
+```
+
+La funzione `pnorm()` traduce un punteggio $z$ in un percentile e `qnorm()` fa l'operazione inversa. Entrambe usano la distribuzione normale: la traduzione è corretta solo se i punteggi seguono davvero una distribuzione normale.
+
+### Punti z e percentili non parametrici {#punti-z-percentili-np}
+
+Nel [Capitolo 3](../Dati-Normativi.qmd#limiti-punteggi-z) abbiamo visto un esempio di campione normativo con un effetto soffitto, in cui la soglia calcolata con i punti $z$ (media $- 1.645$ deviazioni standard) non corrisponde al 5° percentile osservato. Il codice seguente replica quei risultati.
+
+#### In R
+
+Il codice seguente replica l'esempio con effetto soffitto del Capitolo 3.
+
+```{r}
+#| label: codice-z-vs-np
+#| echo: true
+
+# Campione normativo simulato di 200 persone, con effetto soffitto
+# (stesso campione dell'esempio del Capitolo 3)
+set.seed(2026)
+norm_dat <- round(30 * rbeta(200, shape1 = 9, shape2 = 1.8))
+
+norm_mean <- mean(norm_dat)
+norm_sd <- sd(norm_dat)
+round(c(mean = norm_mean, sd = norm_sd), 2)
+
+# Soglia "5%" secondo i punti z
+z_cutoff <- norm_mean - 1.645 * norm_sd
+round(z_cutoff, 2)
+
+# Percentuale reale di persone del campione con punteggio uguale o inferiore
+mean(norm_dat <= z_cutoff) * 100
+
+# 5° percentile osservato (non parametrico)
+quantile(norm_dat, probs = 0.05)
+
+# Una persona che ottiene 19
+new_subj <- 19
+z <- (new_subj - norm_mean) / norm_sd
+round(z, 2)
+round(pnorm(z) * 100, 1)          # percentile "secondo la normale": sotto il 5%
+mean(norm_dat <= new_subj) * 100   # rango percentile osservato: sopra il 5%
+```
+
+### Campione e popolazione: una simulazione {#sim-soglie-z}
+
+Le soglie calcolate su un campione normativo sono _stime_ delle soglie della popolazione. Per vedere quanto possono essere lontane dal valore vero, possiamo simulare molti campioni normativi da una popolazione di cui conosciamo tutto. Usiamo la stessa popolazione asimmetrica degli esempi del Capitolo 3, i punteggi di un test da 0 a 30 con un effetto soffitto, e confrontiamo due soglie:
+
+- la **soglia z**, cioè media $- 1.645$ deviazioni standard del campione;
+- il **5° percentile non parametrico** del campione.
+
+Ripetiamo la simulazione con tre numerosità del campione normativo: 20, 100 e 1000 persone.
+
+#### In R
+
+Il codice seguente definisce la popolazione e calcola i valori veri delle due soglie.
+
+```{r}
+#| label: codice-sim-popolazione
+#| echo: true
+
+# --- 1. La popolazione ------------------------------------------------
+# Punteggi = 30 * Beta(9, 1.8): un test da 0 a 30 con effetto soffitto.
+# Poiché la popolazione è nota, possiamo calcolare i valori "veri".
+a <- 9
+b <- 1.8
+
+# Vero 5° percentile della popolazione
+true_p5 <- 30 * qbeta(0.05, a, b)
+
+# Media e deviazione standard della popolazione (funzione di supporto)
+pop <- beta_pop_mean_sd(a, b)
+
+# Soglia z "della popolazione": quella che otterremmo con un campione
+# infinito, cioè conoscendo esattamente media e deviazione standard
+z_cutoff_pop <- unname(pop["mean"] - 1.645 * pop["sd"])
+
+round(c(true_p5 = true_p5, z_cutoff_pop = z_cutoff_pop), 2)
+```
+
+Prima di ripetere l'estrazione migliaia di volte, guardiamo com'è fatto un singolo campione estratto da questa popolazione (@fig-sim-campione).
+
+```{r}
+#| label: fig-sim-campione
+#| echo: true
+#| fig-cap: "Un campione normativo simulato di 1000 persone, estratto dalla popolazione usata nella simulazione (punteggi da 0 a 30, con effetto soffitto). La distribuzione è asimmetrica, con una lunga coda a sinistra. La linea continua indica il vero 5° percentile della popolazione, la linea tratteggiata la soglia z calcolata sulla popolazione: con questa forma della distribuzione, la soglia z è più alta del vero 5° percentile."
+#| fig-width: 8
+#| fig-height: 4.5
+#| fig-dpi: 200
+#| out-width: "85%"
+
+# --- 2. Un singolo campione, per vedere la forma della distribuzione --
+set.seed(2028)
+example_dat <- 30 * rbeta(1000, a, b)
+
+par(mar = c(4.5, 4.5, 1, 1), cex.lab = 1.3, cex.axis = 1.2)
+hist(example_dat, breaks = seq(0, 30, by = 0.5), col = "grey80", border = "grey50",
+     main = "", xlab = "Punteggio", ylab = "Numero di persone")
+abline(v = true_p5, lwd = 2)                  # vero 5° percentile
+abline(v = z_cutoff_pop, lwd = 2, lty = 2)    # soglia z della popolazione
+legend("topleft", bty = "n", cex = 1.1, lty = c(1, 2), lwd = 2,
+       legend = c("vero 5° percentile", "soglia z (popolazione)"))
+```
+
+```{r}
+#| label: codice-sim-soglie
+#| echo: true
+
+# --- 3. La simulazione ------------------------------------------------
+set.seed(2027)
+n_sim <- 2000                    # numero di campioni normativi simulati
+sample_sizes <- c(20, 100, 1000)
+
+# Lista che conterrà, per ogni numerosità, le soglie dei 2000 campioni
+cutoffs <- list()
+
+for (n in sample_sizes) {
+  z_cutoff <- numeric(n_sim)
+  np_cutoff <- numeric(n_sim)
+  for (i in 1:n_sim) {
+    # estraiamo un campione normativo di n persone dalla popolazione
+    norm_dat <- 30 * rbeta(n, a, b)
+    # soglia calcolata con i punti z
+    z_cutoff[i] <- mean(norm_dat) - 1.645 * sd(norm_dat)
+    # 5° percentile non parametrico (quantile() usa il metodo predefinito, type = 7)
+    np_cutoff[i] <- quantile(norm_dat, probs = 0.05)
+  }
+  cutoffs[[as.character(n)]] <- data.frame(z = z_cutoff, np = np_cutoff)
+}
+
+# --- 4. Riassunto: media e deviazione standard delle soglie ----------
+summary_tab <- t(sapply(cutoffs, function(d) {
+  c(mean_z = mean(d$z), sd_z = sd(d$z),
+    mean_np = mean(d$np), sd_np = sd(d$np))
+}))
+round(summary_tab, 2)
+```
+
+```{r}
+#| label: fig-sim-soglie
+#| echo: true
+#| fig-cap: "Distribuzione delle soglie calcolate su 2000 campioni normativi simulati, per tre numerosità del campione (20, 100 e 1000 persone, dall'alto in basso), estratti da una popolazione con effetto soffitto. In grigio il 5° percentile non parametrico, in blu la soglia calcolata con i punti z (media - 1.645 DS). La linea continua indica il vero 5° percentile della popolazione, la linea tratteggiata la soglia z calcolata sulla popolazione."
+#| fig-width: 8
+#| fig-height: 10
+#| fig-dpi: 200
+#| out-width: "85%"
+
+# --- 5. I tre istogrammi, uno sotto l'altro --------------------------
+# stesso asse x per tutti i pannelli; spazio in basso per la legenda (oma)
+par(mfrow = c(3, 1), mar = c(4.5, 5.5, 3, 1), oma = c(4, 0, 0, 0),
+    cex.main = 1.8, cex.lab = 1.6, cex.axis = 1.5)
+hist_breaks <- seq(8, 26, by = 0.25)   # stesse classi per tutti i pannelli
+col_grey <- adjustcolor("grey50", alpha.f = 0.5)
+col_blue <- adjustcolor("steelblue", alpha.f = 0.5)
+
+for (n in sample_sizes) {
+  d <- cutoffs[[as.character(n)]]
+  hist(d$np, breaks = hist_breaks, col = col_grey, border = NA, freq = FALSE,
+       xlim = c(12, 24), ylim = c(0, 1.8),
+       main = paste("N =", n), xlab = "Soglia", ylab = "Densità")
+  hist(d$z, breaks = hist_breaks, col = col_blue, border = NA, freq = FALSE, add = TRUE)
+  abline(v = true_p5, lwd = 2)                  # vero 5° percentile
+  abline(v = z_cutoff_pop, lwd = 2, lty = 2)    # soglia z della popolazione
+}
+
+# Legenda unica, su due righe, sotto i tre pannelli
+par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
+plot.new()
+legend("bottom", ncol = 2, bty = "n", cex = 1.2,
+       fill = c(col_grey, col_blue, NA, NA), border = NA,
+       lty = c(NA, NA, 1, 2), lwd = c(NA, NA, 2, 2),
+       legend = c("5° percentile (non parametrico)", "soglia z",
+                  "vero 5° percentile", "soglia z (popolazione)"))
+```
+
+La simulazione mostra tre aspetti (@fig-sim-soglie):
+
+- **con campioni piccoli le soglie variano molto da campione a campione.** Con 20 persone la deviazione standard delle soglie è di `r f2(summary_tab["20", "sd_z"])` punti per la soglia z e di `r f2(summary_tab["20", "sd_np"])` punti per il 5° percentile: la soglia calcolata su _un_ campione può essere molto lontana da quella della popolazione. È la differenza tra campione e popolazione discussa nel [Capitolo 3](../Dati-Normativi.qmd#intervalli-confidenza);
+- **all'aumentare della numerosità entrambe le soglie si concentrano, ma intorno a valori diversi.** Con 1000 persone la soglia z si concentra intorno a `r f2(summary_tab["1000", "mean_z"])`, che è la soglia z calcolata sulla popolazione, e non intorno al vero 5° percentile (`r f2(true_p5)`). Un campione più grande rende la stima più _precisa_, ma non corregge l'errore dovuto alla forma della distribuzione: con una distribuzione asimmetrica, media $- 1.645$ deviazioni standard non è il 5° percentile, nemmeno nella popolazione;
+- **il 5° percentile non parametrico converge al valore vero** (in media `r f2(summary_tab["1000", "mean_np"])` con 1000 persone), ma con campioni piccoli è la stima più variabile, perché dipende da pochissime osservazioni nella coda della distribuzione.
+
+<!-- TODO: aggiungere la stessa simulazione con una popolazione normale, per mostrare che in quel caso le due soglie convergono allo stesso valore. -->
 
 ## Definizioni di rango percentile {#def-rango-percentile}
 
@@ -42,7 +321,40 @@ Lo stesso punteggio risulterebbe quindi sotto la soglia del 5% con le definizion
 
 Anche il calcolo inverso (quale punteggio corrisponde a un certo percentile) può essere fatto in modi diversi. Hyndman e Fan descrivono nove diversi metodi implementati nei software statistici, che possono restituire valori leggermente diversi per lo stesso percentile, soprattutto con campioni piccoli `(\cite{hyndman1996sample})`{=latex}`(Hyndman & Fan, 1996)`{=html}. In `R`, ad esempio, la funzione `quantile()` permette di scegliere il metodo con l'argomento `type`.
 
-<!-- TODO: esempio in R con quantile(..., type = 1:9) sullo stesso campione e confronto dei risultati. -->
+#### In R
+
+Il codice seguente calcola le tre definizioni negli esempi precedenti e il 25° percentile con i nove metodi descritti da Hyndman e Fan.
+
+```{r}
+#| label: codice-definizioni-rango
+#| echo: true
+
+# Esempio con 10 punteggi tutti diversi
+norm_dat <- c(3, 7, 9, 12, 14, 15, 18, 21, 24, 27)
+new_subj <- 12
+N <- length(norm_dat)
+m <- sum(norm_dat < new_subj)    # persone con punteggio inferiore
+k <- sum(norm_dat == new_subj)   # persone con lo stesso punteggio
+
+c(A = m / N * 100,               # 30
+  B = (m + k) / N * 100,         # 40
+  C = (m + 0.5 * k) / N * 100)   # 35
+
+# Esempio con i ties: 100 persone, 8 ottengono 0
+norm_dat_ties <- rep(0:10, times = c(8, 4, 6, 9, 12, 15, 14, 12, 10, 6, 4))
+new_subj <- 0
+N <- length(norm_dat_ties)
+m <- sum(norm_dat_ties < new_subj)
+k <- sum(norm_dat_ties == new_subj)
+
+c(A = m / N * 100,               # 0
+  B = (m + k) / N * 100,         # 8
+  C = (m + 0.5 * k) / N * 100)   # 4
+
+# Il calcolo inverso: il 25° percentile dei 10 punteggi
+# secondo i nove metodi descritti da Hyndman e Fan (1996)
+sapply(1:9, function(method) quantile(norm_dat, probs = 0.25, type = method))
+```
 
 ## Intervalli di confidenza per percentili e ranghi percentili {#ic-percentili-ranghi}
 
@@ -69,12 +381,34 @@ N_cr <- 80
 m_cr <- 10
 k_cr <- 4
 x_cr <- m_cr + 0.5 * k_cr
-rango_cr <- 100 * x_cr / N_cr
-inf_cr <- 100 * qbeta(0.025, x_cr, N_cr - x_cr + 1)
-sup_cr <- 100 * qbeta(0.975, x_cr + 1, N_cr - x_cr)
+rank_cr <- 100 * x_cr / N_cr
+lower_cr <- 100 * qbeta(0.025, x_cr, N_cr - x_cr + 1)
+upper_cr <- 100 * qbeta(0.975, x_cr + 1, N_cr - x_cr)
 ```
 
-Nell'esempio di Crawford e colleghi, un paziente ottiene un punteggio che, in un campione normativo di $N = `r N_cr`$ persone, è ottenuto anche da $k = `r k_cr`$ persone, mentre $m = `r m_cr`$ persone ottengono un punteggio inferiore. Quindi $x = `r m_cr` + 0.5 \times `r k_cr` = `r x_cr`$ e il rango percentile è $\frac{`r x_cr`}{`r N_cr`} \times 100 = `r rango_cr`$. L'intervallo di confidenza al 95% va da `r f2(inf_cr)` a `r f2(sup_cr)`.
+Nell'esempio di Crawford e colleghi, un paziente ottiene un punteggio che, in un campione normativo di $N = `r N_cr`$ persone, è ottenuto anche da $k = `r k_cr`$ persone, mentre $m = `r m_cr`$ persone ottengono un punteggio inferiore. Quindi $x = `r m_cr` + 0.5 \times `r k_cr` = `r x_cr`$ e il rango percentile è $\frac{`r x_cr`}{`r N_cr`} \times 100 = `r rank_cr`$. L'intervallo di confidenza al 95% va da `r f2(lower_cr)` a `r f2(upper_cr)`.
+
+#### In R
+
+Il codice seguente replica l'esempio di Crawford e colleghi.
+
+```{r}
+#| label: codice-ic-crawford
+#| echo: true
+
+# Esempio di Crawford et al. (2009)
+N <- 80    # numerosità del campione normativo
+m <- 10    # persone con un punteggio inferiore a quello della persona da valutare
+k <- 4     # persone con lo stesso punteggio
+
+x <- m + 0.5 * k          # "successi" secondo la definizione C
+x / N * 100               # rango percentile: 15
+
+# Intervallo di confidenza al 95% (Clopper-Pearson, in forma Beta)
+lower_limit <- qbeta(0.025, x, N - x + 1) * 100
+upper_limit <- qbeta(0.975, x + 1, N - x) * 100
+round(c(lower_limit, upper_limit), 2)   # 8.00 e 24.74
+```
 
 Il metodo appena descritto non tiene conto di tutta l'incertezza dovuta ai punteggi uguali. Per questo Crawford e colleghi propongono alcune varianti `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}:
 
@@ -91,66 +425,93 @@ Il metodo appena descritto non tiene conto di tutta l'incertezza dovuta ai punte
 #| include: false
 
 # Stesso campione simulato del Capitolo 3 (punteggi già corretti, effetto soffitto)
-a_ic <- 9
-b_ic <- 1.8
 n_ic <- 120
 set.seed(79)
-punteggi_ic <- 30 * rbeta(n_ic, a_ic, b_ic)
-ordinati_ic <- sort(punteggi_ic)
+scores_ic <- 30 * rbeta(n_ic, 9, 1.8)
+sorted_ic <- sort(scores_ic)
 
-# Metodo binomiale
-ic_binomiale <- function(ordinati, p, livello = 0.95) {
-  n <- length(ordinati)
-  alpha <- 1 - livello
-  r <- max(1, qbinom(alpha / 2, n, p))
-  s <- min(n, qbinom(1 - alpha / 2, n, p) + 1)
-  k <- max(1, ceiling(p * n))
-  list(p = p, k = k, r = r, s = s,
-       stima = ordinati[k], inf = ordinati[r], sup = ordinati[s],
-       copertura = pbinom(s - 1, n, p) - pbinom(r - 1, n, p))
+# Metodo binomiale: Y = numero di osservazioni sotto il vero percentile, Y ~ Bin(n, p)
+ci_binomial <- function(sorted_scores, p, level = 0.95) {
+  n <- length(sorted_scores)
+  alpha <- 1 - level
+  y_inf <- qbinom(alpha / 2, n, p)
+  y_sup <- qbinom(1 - alpha / 2, n, p)
+  pos <- max(1, ceiling(p * n))
+  list(p = p, pos = pos, y_inf = y_inf, y_sup = y_sup,
+       estimate = sorted_scores[pos],
+       lower = sorted_scores[max(1, y_inf)],
+       upper = sorted_scores[min(n, y_sup + 1)],
+       coverage = pbinom(y_sup, n, p) - pbinom(y_inf - 1, n, p))
 }
 
-# Metodo Beta (come in Facchin et al., 2026)
-ic_beta <- function(dati, p, livello = 0.95) {
-  n <- length(dati)
-  alpha <- 1 - livello
-  stima <- as.numeric(quantile(dati, probs = p, type = 5))
-  x <- sum(dati <= stima)
-  p_inf <- if (x == 0) 0 else qbeta(alpha / 2, x, n - x + 1)
-  p_sup <- if (x == n) 1 else qbeta(1 - alpha / 2, x + 1, n - x)
-  c(inf = as.numeric(quantile(dati, probs = p_inf, type = 5)),
-    sup = as.numeric(quantile(dati, probs = p_sup, type = 5)))
-}
-
-# Bootstrap (percentile bootstrap)
-ic_bootstrap <- function(dati, p, livello = 0.95, B = 5000, seed = 2026) {
-  set.seed(seed)
-  alpha <- 1 - livello
-  stime <- replicate(B, quantile(sample(dati, replace = TRUE), probs = p, type = 5))
-  c(inf = as.numeric(quantile(stime, alpha / 2)), sup = as.numeric(quantile(stime, 1 - alpha / 2)))
-}
-
-ic5 <- ic_binomiale(ordinati_ic, 0.05)
-ic50 <- ic_binomiale(ordinati_ic, 0.50)
-ic5_beta <- ic_beta(punteggi_ic, 0.05)
-ic5_boot <- ic_bootstrap(punteggi_ic, 0.05)
+ci5 <- ci_binomial(sorted_ic, 0.05)
+ci50 <- ci_binomial(sorted_ic, 0.50)
+ci5_beta <- ci_beta(scores_ic, 0.05)
+ci5_boot <- ci_bootstrap(scores_ic, 0.05)
 ```
 
 Facchin, Arcara e Priftis descrivono tre metodi per calcolare l'intervallo di confidenza intorno a un percentile `(\cite{facchin2026moving})`{=latex}`(Facchin et al., 2026)`{=html}. Tutti e tre sono non parametrici, cioè non richiedono assunzioni sulla forma della distribuzione dei punteggi.
 
-**Metodo binomiale.** Si ordinano gli $N$ punteggi del campione dal più basso al più alto, indicando con $x_{(i)}$ l'$i$-esimo punteggio in ordine crescente. Il numero di persone del campione con un punteggio inferiore al vero percentile $p$ della popolazione segue una distribuzione binomiale $\text{Bin}(N, p)$. I limiti dell'intervallo sono quindi due osservazioni del campione:
+**Metodo binomiale.** Si ordinano gli $N$ punteggi del campione dal più basso al più alto, indicando con $x_{(i)}$ l'$i$-esimo punteggio in ordine crescente. Il ragionamento è lo stesso per entrambi i limiti dell'intervallo:
 
-$$\text{IC}_{95\%} = \left[x_{(r)},\; x_{(s)}\right] \qquad r = \text{Bin}^{-1}_{0.025}(N, p) \qquad s = \text{Bin}^{-1}_{0.975}(N, p) + 1$$
+1. indichiamo con $Y$ il numero di persone del campione con un punteggio inferiore al vero percentile $p$ della popolazione. Ogni persona ha probabilità $p$ di avere un punteggio inferiore, quindi $Y$ segue una distribuzione binomiale, $Y \sim \text{Bin}(N, p)$. Al 95%, $Y$ è compreso tra $y_{inf}$ e $y_{sup}$, cioè tra i quantili 0.025 e 0.975 della binomiale;
+2. se $Y = y$, nel campione ci sono esattamente $y$ punteggi sotto il vero percentile, che quindi si trova tra la $y$-esima e la $(y+1)$-esima osservazione ordinata: $x_{(y)} < \text{percentile} \le x_{(y+1)}$;
+3. applicando questa regola a tutti i valori plausibili di $Y$, da $y_{inf}$ a $y_{sup}$, il vero percentile si trova tra $x_{(y_{inf})}$ (il caso con meno osservazioni sotto il percentile) e $x_{(y_{sup}+1)}$ (il caso con più osservazioni sotto il percentile).
+
+L'intervallo di confidenza è quindi:
+
+$$\text{IC}_{95\%} = \left[x_{(y_{inf})},\; x_{(y_{sup}+1)}\right] \qquad y_{inf} = \text{Bin}^{-1}_{0.025}(N, p) \qquad y_{sup} = \text{Bin}^{-1}_{0.975}(N, p)$$
 
 dove $\text{Bin}^{-1}_q(N, p)$ è il quantile $q$ della distribuzione binomiale (in `R`, `qbinom(q, N, p)`).
 
-Riprendiamo il campione simulato di `r n_ic` persone del Capitolo 3. Per il 5° percentile abbiamo $N = `r n_ic`$ e $p = 0.05$. Il 5° percentile stimato corrisponde circa alla `r ic5$k`ª osservazione ordinata ($0.05 \times 120 = 6$), cioè `r f2(ic5$stima)`. Il quantile 0.025 della distribuzione $\text{Bin}(120,\; 0.05)$ è `r ic5$r` e il quantile 0.975 è `r ic5$s - 1`. Quindi $r = `r ic5$r`$ e $s = `r ic5$s - 1` + 1 = `r ic5$s`$: l'intervallo va dalla `r ic5$r`ª alla `r ic5$s`ª osservazione ordinata del campione, cioè da `r f2(ic5$inf)` a `r f2(ic5$sup)`.
+Riprendiamo il campione simulato di `r n_ic` persone del Capitolo 3. Per il 5° percentile abbiamo $N = `r n_ic`$ e $p = 0.05$. Il 5° percentile stimato corrisponde circa alla `r ci5$pos`ª osservazione ordinata ($0.05 \times 120 = 6$), cioè `r f2(ci5$estimate)`. Il numero $Y$ di osservazioni sotto il vero 5° percentile è, al 95%, compreso tra $y_{inf} = `r ci5$y_inf`$ e $y_{sup} = `r ci5$y_sup`$. Con $Y = `r ci5$y_inf`$ il percentile si troverebbe tra la `r ci5$y_inf`ª e la `r ci5$y_inf + 1`ª osservazione; con $Y = `r ci5$y_sup`$ tra la `r ci5$y_sup`ª e la `r ci5$y_sup + 1`ª. L'intervallo va quindi dalla `r ci5$y_inf`ª alla `r ci5$y_sup + 1`ª osservazione ordinata, cioè da `r f2(ci5$lower)` a `r f2(ci5$upper)`.
 
-Poiché la distribuzione binomiale è discreta, la copertura effettiva di questo intervallo è del `r f1(100 * ic5$copertura)`% e non esattamente del 95%: il metodo garantisce una copertura _almeno_ pari a quella dichiarata. Questo metodo coincide con quello proposto da Wilks per i limiti di tolleranza non parametrici `(\cite{wilks1941determination})`{=latex}`(Wilks, 1941)`{=html}, su cui torneremo più avanti.
+Poiché la distribuzione binomiale è discreta, la probabilità che $Y$ sia compreso tra `r ci5$y_inf` e `r ci5$y_sup` (e quindi la copertura effettiva dell'intervallo) è del `r f1(100 * ci5$coverage)`% e non esattamente del 95%: il metodo garantisce una copertura _almeno_ pari a quella dichiarata. Questo metodo coincide con quello proposto da Wilks per i limiti di tolleranza non parametrici `(\cite{wilks1941determination})`{=latex}`(Wilks, 1941)`{=html}, su cui torneremo più avanti.
 
-**Metodo Beta.** Sfrutta il fatto che, qualunque sia la distribuzione dei punteggi, la proporzione della popolazione che si colloca al di sotto dell'$i$-esimo punteggio ordinato segue una distribuzione $\text{Beta}(i,\; N + 1 - i)$. Nel campione simulato, l'intervallo per il 5° percentile va da `r f2(ic5_beta["inf"])` a `r f2(ic5_beta["sup"])`.
+**Metodo Beta.** Come nel metodo binomiale, $N$ è la numerosità del campione normativo (`r n_ic` persone nell'esempio) e $x_{(i)}$ è il punteggio che occupa la posizione $i$ quando i punteggi del campione sono ordinati dal più basso al più alto (ad esempio, $x_{(6)}$ è il sesto punteggio più basso). Il metodo sfrutta il fatto che, qualunque sia la distribuzione dei punteggi, la proporzione della popolazione con un punteggio inferiore a $x_{(i)}$ segue una distribuzione $\text{Beta}(i,\; N + 1 - i)$. Si parte quindi dalla posizione $i$ del percentile stimato nel campione e si calcolano due proporzioni: il limite inferiore è il quantile 0.025 della Beta associata a $x_{(i)}$, cioè $\text{Beta}(i,\; N + 1 - i)$, e il limite superiore è il quantile 0.975 della Beta associata all'osservazione successiva $x_{(i+1)}$, cioè $\text{Beta}(i + 1,\; N - i)$ (la stessa logica del metodo binomiale, in cui il limite superiore è l'osservazione successiva). Le due proporzioni sono ranghi percentili plausibili e vengono infine ritrasformate nei punteggi del campione corrispondenti (il calcolo completo è nella funzione `ci_beta()`, tra le [funzioni di supporto](#funzioni-supporto)). Nel campione simulato, l'intervallo per il 5° percentile va da `r f2(ci5_beta["lower"])` a `r f2(ci5_beta["upper"])`.
 
-**Bootstrap.** Si estraggono dal campione normativo, con reinserimento, migliaia di nuovi campioni della stessa numerosità, si calcola il percentile in ciascuno e si usano il 2.5° e il 97.5° percentile della distribuzione così ottenuta come limiti dell'intervallo. Nel campione simulato (5000 ricampionamenti), l'intervallo per il 5° percentile va da `r f2(ic5_boot["inf"])` a `r f2(ic5_boot["sup"])`.
+**Bootstrap.** Si estraggono dal campione normativo, con reinserimento, migliaia di nuovi campioni della stessa numerosità, si calcola il percentile in ciascuno e si usano il 2.5° e il 97.5° percentile della distribuzione così ottenuta come limiti dell'intervallo (funzione `ci_bootstrap()`). Nel campione simulato (5000 ricampionamenti), l'intervallo per il 5° percentile va da `r f2(ci5_boot["lower"])` a `r f2(ci5_boot["upper"])`.
+
+#### In R
+
+Il codice seguente replica i tre metodi sul campione simulato di 120 persone.
+
+```{r}
+#| label: codice-ic-percentile
+#| echo: true
+
+# Campione normativo simulato di 120 persone (stesso campione del Capitolo 3)
+set.seed(79)
+N <- 120
+norm_dat <- 30 * rbeta(N, 9, 1.8)
+norm_sorted <- sort(norm_dat)
+p <- 0.05
+
+# Stima puntuale: circa la 6ª osservazione ordinata (0.05 * 120 = 6)
+norm_sorted[6]
+
+# --- Metodo binomiale -------------------------------------------------
+# Y = numero di osservazioni sotto il vero 5° percentile, Y ~ Bin(N, p)
+y_inf <- qbinom(0.025, N, p)    # 2
+y_sup <- qbinom(0.975, N, p)    # 11
+
+# Per ogni valore plausibile di Y, il percentile sta tra la Y-esima
+# e la (Y+1)-esima osservazione ordinata
+y <- y_inf:y_sup
+data.frame(Y = y, lower_obs = y, upper_obs = y + 1)
+
+# L'intervallo copre tutti questi casi: dalla 2ª alla 12ª osservazione
+c(norm_sorted[y_inf], norm_sorted[y_sup + 1])
+
+# Copertura effettiva: probabilità che Y sia compreso tra y_inf e y_sup
+pbinom(y_sup, N, p) - pbinom(y_inf - 1, N, p)
+
+# --- Metodo Beta (Facchin et al., 2026), con la funzione di supporto ---
+ci_beta(norm_dat, p = 0.05)
+
+# --- Bootstrap (5000 ricampionamenti), con la funzione di supporto ----
+ci_bootstrap(norm_dat, p = 0.05)
+```
 
 ### Confronto tra metodi e tra percentili {#ic-confronto-metodi}
 
@@ -158,15 +519,15 @@ Nei dati normativi italiani del MoCA analizzati da Facchin e colleghi, i metodi 
 
 | Metodo     | Limite inferiore            | Limite superiore            |
 |------------|-----------------------------|-----------------------------|
-| Binomiale  | `r f2(ic5$inf)`             | `r f2(ic5$sup)`             |
-| Beta       | `r f2(ic5_beta["inf"])`     | `r f2(ic5_beta["sup"])`     |
-| Bootstrap  | `r f2(ic5_boot["inf"])`     | `r f2(ic5_boot["sup"])`     |
+| Binomiale  | `r f2(ci5$lower)`             | `r f2(ci5$upper)`             |
+| Beta       | `r f2(ci5_beta["lower"])`     | `r f2(ci5_beta["upper"])`     |
+| Bootstrap  | `r f2(ci5_boot["lower"])`     | `r f2(ci5_boot["upper"])`     |
 
 : Intervalli di confidenza al 95% per il 5° percentile nel campione simulato di 120 persone, calcolati con tre metodi. {#tbl-ic-metodi}
 
 <!-- TODO: commentare il confronto (@tbl-ic-metodi), in particolare perché il bootstrap tende a essere meno affidabile per percentili estremi con campioni piccoli (la distribuzione bootstrap di un percentile estremo è molto discreta). -->
 
-L'ampiezza dell'intervallo dipende anche da quale percentile si stima. Nel campione simulato (@fig-ic-5-mediana), l'intervallo intorno al 5° percentile va da `r f2(ic5$inf)` a `r f2(ic5$sup)` (ampiezza di `r f2(ic5$sup - ic5$inf)` punti), mentre quello intorno alla mediana va da `r f2(ic50$inf)` a `r f2(ic50$sup)` (ampiezza di `r f2(ic50$sup - ic50$inf)` punti). L'intervallo intorno al 5° percentile è più ampio, anche se riguarda una percentuale molto più piccola della popolazione: nella coda della distribuzione ci sono poche osservazioni, distanti tra loro, e la stima dipende da pochissimi punteggi.
+L'ampiezza dell'intervallo dipende anche da quale percentile si stima. Nel campione simulato (@fig-ic-5-mediana), l'intervallo intorno al 5° percentile va da `r f2(ci5$lower)` a `r f2(ci5$upper)` (ampiezza di `r f2(ci5$upper - ci5$lower)` punti), mentre quello intorno alla mediana va da `r f2(ci50$lower)` a `r f2(ci50$upper)` (ampiezza di `r f2(ci50$upper - ci50$lower)` punti). L'intervallo intorno al 5° percentile è più ampio, anche se riguarda una percentuale molto più piccola della popolazione: nella coda della distribuzione ci sono poche osservazioni, distanti tra loro, e la stima dipende da pochissimi punteggi.
 
 ```{r}
 #| label: fig-ic-5-mediana
@@ -181,20 +542,20 @@ L'ampiezza dell'intervallo dipende anche da quale percentile si stima. Nel campi
 
 library(ggplot2)
 
-bande <- data.frame(
-  quale = c("5° percentile", "mediana"),
-  inf = c(ic5$inf, ic50$inf),
-  sup = c(ic5$sup, ic50$sup),
-  stima = c(ic5$stima, ic50$stima)
+bands <- data.frame(
+  stat = c("5° percentile", "mediana"),
+  lower = c(ci5$lower, ci50$lower),
+  upper = c(ci5$upper, ci50$upper),
+  estimate = c(ci5$estimate, ci50$estimate)
 )
 
-ggplot(data.frame(punteggio = punteggi_ic), aes(x = punteggio)) +
-  geom_rect(data = bande, aes(xmin = inf, xmax = sup, ymin = -Inf, ymax = Inf, fill = quale),
+ggplot(data.frame(score = scores_ic), aes(x = score)) +
+  geom_rect(data = bands, aes(xmin = lower, xmax = upper, ymin = -Inf, ymax = Inf, fill = stat),
             inherit.aes = FALSE, alpha = 0.3) +
   geom_histogram(binwidth = 1, boundary = 0, fill = "grey80", colour = "grey45") +
-  geom_vline(data = bande, aes(xintercept = stima, colour = quale), linewidth = 0.9) +
-  geom_text(data = bande, aes(x = stima, y = Inf, colour = quale,
-                              label = paste0(quale, "\nIC 95%: ", f1(inf), " - ", f1(sup))),
+  geom_vline(data = bands, aes(xintercept = estimate, colour = stat), linewidth = 0.9) +
+  geom_text(data = bands, aes(x = estimate, y = Inf, colour = stat,
+                              label = paste0(stat, "\nIC 95%: ", f1(lower), " - ", f1(upper))),
             vjust = 1.3, hjust = 1.05, size = 3.2, fontface = "italic", lineheight = 0.9) +
   scale_fill_manual(values = c(`5° percentile` = "steelblue", mediana = "grey40"), guide = "none") +
   scale_colour_manual(values = c(`5° percentile` = "steelblue", mediana = "grey20"), guide = "none") +
@@ -211,22 +572,138 @@ ggplot(data.frame(punteggio = punteggi_ic), aes(x = punteggio)) +
 #| label: calcoli-limiti-tolleranza
 #| include: false
 
-# Limiti di tolleranza non parametrici per il 5% inferiore, con rischio di errore < 5%
-limiti_tolleranza <- function(n, P = 0.05, conf = 0.95) {
-  r <- 1:n
-  esterno <- r[pbeta(P, r, n - r + 1) >= conf]          # osservazioni sotto cui c'è al più il 5%
-  interno <- r[pbeta(1 - P, n - r + 1, r) >= conf]      # osservazioni sotto cui c'è almeno il 5%
-  c(esterno = if (length(esterno)) max(esterno) else NA, interno = min(interno))
-}
-lt120 <- limiti_tolleranza(120)
-lt200 <- limiti_tolleranza(200)
+N_cl <- 200
+p_cl <- 0.05
+r_cl <- 1:N_cl
+prob_outer_cl <- pbeta(p_cl, r_cl, N_cl - r_cl + 1)
+prob_inner_cl <- pbeta(1 - p_cl, N_cl - r_cl + 1, r_cl)
+outer_cl <- max(r_cl[prob_outer_cl >= 0.95])
+inner_cl <- min(r_cl[prob_inner_cl >= 0.95])
+# posizioni intorno ai due limiti (le stesse della tabella di Capitani e Laiacona)
+around_outer_cl <- (outer_cl - 2):(outer_cl + 1)
+around_inner_cl <- (inner_cl - 1):(inner_cl + 1)
+y_inf_cl <- qbinom(0.025, N_cl, p_cl)
+y_sup_cl <- qbinom(0.975, N_cl, p_cl)
+f3 <- function(v) formatC(v, format = "f", digits = 3)
 ```
 
-Nel metodo dei Punteggi Equivalenti la soglia non è il 5° percentile stimato, ma un _limite di tolleranza_ non parametrico `(\cite{wilks1941determination,capitani2017outer})`{=latex}`(Wilks, 1941; Capitani & Laiacona, 2017)`{=html}.
+Nel metodo dei Punteggi Equivalenti la soglia non è il 5° percentile stimato, ma un _limite di tolleranza_ non parametrico `(\cite{wilks1941determination,capitani2017outer})`{=latex}`(Wilks, 1941; Capitani & Laiacona, 2017)`{=html}:
 
-- Il **limite di tolleranza esterno** è il punteggio più alto del campione per cui si può affermare, con un rischio di errore inferiore al 5%, che non più del 5% della popolazione ottiene un punteggio uguale o inferiore. Equivale al limite inferiore di un intervallo di confidenza _unilaterale_ al 95% per il 5° percentile della popolazione.
-- Il **limite di tolleranza interno** è il suo analogo superiore: il punteggio più basso per cui si può affermare, con lo stesso rischio, che almeno il 5% della popolazione ottiene un punteggio inferiore.
+- il **limite di tolleranza esterno** è il punteggio più alto del campione per cui si può affermare, con un rischio di errore inferiore al 5%, che non più del 5% della popolazione ottiene un punteggio uguale o inferiore;
+- il **limite di tolleranza interno** è il punteggio più basso per cui si può affermare, con lo stesso rischio, che almeno il 5% della popolazione ottiene un punteggio inferiore.
 
-Il limite esterno $x_{(r)}$ è l'osservazione con $r$ più alto per cui $P\left(F(x_{(r)}) \le 0.05\right) \ge 0.95$; poiché $F(x_{(r)})$ segue una distribuzione $\text{Beta}(r,\; N - r + 1)$, la probabilità si calcola direttamente con la funzione di ripartizione della Beta (in `R`, `pbeta(0.05, r, N - r + 1)`). Con un campione di 200 persone il limite esterno corrisponde alla `r lt200["esterno"]`ª osservazione ordinata e quello interno alla `r lt200["interno"]`ª, come riportato da Capitani e Laiacona `(\cite{capitani2017outer})`{=latex}`(Capitani & Laiacona, 2017)`{=html}. Con le 120 persone del campione simulato, corrispondono rispettivamente alle osservazioni numero `r lt120["esterno"]` e `r lt120["interno"]`. Il limite esterno coincide quindi, in questo caso, con il limite inferiore dell'intervallo di confidenza bilaterale calcolato con il metodo binomiale (la `r ic5$r`ª osservazione).
+Per mostrare che questi limiti sono intervalli di confidenza sul 5° percentile, usiamo un unico esempio, quello di Capitani e Laiacona, con un campione normativo di $N = `r N_cl`$ persone `(\cite{capitani2017outer})`{=latex}`(Capitani & Laiacona, 2017)`{=html}.
 
-<!-- TODO: collegare con il paragrafo sui Punteggi Equivalenti del Capitolo 3 (metodo-punteggi-equivalenti) quando sarà scritto; aggiungere codice R (pacchetto cnp?) e sezione "aspetti formali". -->
+**Il calcolo di Capitani e Laiacona.** Per ogni osservazione ordinata $x_{(r)}$, la proporzione della popolazione con un punteggio inferiore segue una distribuzione $\text{Beta}(r,\; N - r + 1)$. La probabilità che sotto $x_{(r)}$ ci sia al più il 5% della popolazione è quindi la funzione di ripartizione di questa Beta calcolata in 0.05. Calcolando questa probabilità per tutte le posizioni $r$, l'osservazione più alta per cui supera 0.95 è la `r outer_cl`ª, che è il limite esterno: per $r$ da `r min(around_outer_cl)` a `r max(around_outer_cl)` (le posizioni intorno al limite) la probabilità vale `r paste(f3(prob_outer_cl[around_outer_cl]), collapse = ", ")`. Allo stesso modo, la probabilità che sotto $x_{(r)}$ ci sia almeno il 5% della popolazione supera 0.95 a partire dalla `r inner_cl`ª osservazione, che è il limite interno: per $r$ da `r min(around_inner_cl)` a `r max(around_inner_cl)` vale `r paste(f3(prob_inner_cl[around_inner_cl]), collapse = ", ")`. Sono gli stessi valori riportati da Capitani e Laiacona.
+
+**Gli stessi numeri come intervallo di confidenza.** Riprendiamo il ragionamento del metodo binomiale: $Y$ è il numero di persone del campione con un punteggio inferiore al vero 5° percentile, con $Y \sim \text{Bin}(`r N_cl`,\; 0.05)$. L'osservazione $x_{(r)}$ è sotto il vero 5° percentile quando $Y \ge r$. Quindi:
+
+- il limite **inferiore** di un intervallo di confidenza _unilaterale_ al 95% è l'osservazione $x_{(r)}$ con $r$ più alto per cui $P(Y \ge r) \ge 0.95$: è la `r outer_cl`ª osservazione, cioè il **limite di tolleranza esterno**;
+- il limite **superiore** di un intervallo di confidenza _unilaterale_ al 95% è l'osservazione $x_{(r)}$ con $r$ più basso per cui $P(Y \le r - 1) \ge 0.95$: è la `r inner_cl`ª osservazione, cioè il **limite di tolleranza interno**.
+
+Le probabilità sono identiche a quelle calcolate con la Beta (si veda il codice): i due limiti di tolleranza sono i due estremi di un intervallo di confidenza in cui _ciascun lato_ ha una confidenza del 95%. Insieme formano quindi un intervallo bilaterale al 90%. L'intervallo bilaterale al 95% descritto in [Intervallo intorno al percentile](#ic-percentile), sullo stesso campione di `r N_cl` persone, va invece dalla `r y_inf_cl`ª alla `r y_sup_cl + 1`ª osservazione: è leggermente più ampio, perché lascia il 2.5% di rischio da ciascun lato invece del 5%.
+
+Nel campione di 120 persone del Capitolo 3 i due approcci danno lo stesso limite inferiore (la 2ª osservazione), ed è per questo che nella figura sul cut-off posto al limite inferiore il limite inferiore dell'intervallo coincide con il limite di tolleranza esterno.
+
+#### In R
+
+Il codice seguente replica l'esempio di Capitani e Laiacona e verifica che le probabilità coincidono con quelle della distribuzione binomiale.
+
+```{r}
+#| label: codice-limiti-tolleranza
+#| echo: true
+
+# Esempio di Capitani e Laiacona (2017): campione normativo di 200 persone
+N <- 200
+p <- 0.05
+r <- 1:N    # posizione delle osservazioni ordinate
+
+# --- Limiti di tolleranza (calcolo con la distribuzione Beta) ---------
+# Probabilità che sotto la r-esima osservazione ci sia AL PIÙ il 5% della popolazione
+prob_outer <- pbeta(p, r, N - r + 1)
+# limite esterno: l'osservazione più alta con probabilità >= 0.95
+outer_rank <- max(r[prob_outer >= 0.95])
+outer_rank                                   # 5ª osservazione
+
+# Probabilità che sotto la r-esima osservazione ci sia ALMENO il 5% della popolazione
+prob_inner <- pbeta(1 - p, N - r + 1, r)
+# limite interno: l'osservazione più bassa con probabilità >= 0.95
+inner_rank <- min(r[prob_inner >= 0.95])
+inner_rank                                   # 16ª osservazione
+
+# Le probabilità per le posizioni intorno ai due limiti (le stesse
+# riportate nella tabella di Capitani e Laiacona): la probabilità
+# supera 0.95 fino al limite esterno e a partire dal limite interno
+around_outer <- (outer_rank - 2):(outer_rank + 1)   # posizioni 3-6
+data.frame(r = around_outer, prob_outer = round(prob_outer[around_outer], 3))
+around_inner <- (inner_rank - 1):(inner_rank + 1)   # posizioni 15-17
+data.frame(r = around_inner, prob_inner = round(prob_inner[around_inner], 3))
+
+# --- Gli stessi limiti come intervallo di confidenza (binomiale) -----
+# Y = numero di osservazioni sotto il vero 5° percentile, Y ~ Bin(N, p)
+# P(Y >= r): la r-esima osservazione è sotto il vero 5° percentile
+prob_below <- 1 - pbinom(r - 1, N, p)
+# P(Y <= r - 1): la r-esima osservazione è sopra il vero 5° percentile
+prob_above <- pbinom(r - 1, N, p)
+
+all.equal(prob_outer, prob_below)        # TRUE: stesse probabilità
+all.equal(prob_inner, prob_above)        # TRUE: stesse probabilità
+
+max(r[prob_below >= 0.95])               # limite inferiore unilaterale al 95%: 5
+min(r[prob_above >= 0.95])               # limite superiore unilaterale al 95%: 16
+
+# --- Confronto con l'intervallo bilaterale al 95% ---------------------
+y_inf <- qbinom(0.025, N, p)
+y_sup <- qbinom(0.975, N, p)
+c(y_inf, y_sup + 1)                      # dalla 4ª alla 17ª osservazione
+```
+
+La @fig-ic-tolleranza mostra questa corrispondenza su un campione normativo simulato di `r N_cl` persone, estratto dalla stessa popolazione degli esempi precedenti. Le posizioni dei limiti dipendono solo dalla numerosità del campione, quindi sono le stesse dell'esempio di Capitani e Laiacona: i due limiti di tolleranza (i punti) cadono esattamente agli estremi dell'intervallo bilaterale al 90%, mentre l'intervallo bilaterale al 95% è leggermente più ampio.
+
+```{r}
+#| label: fig-ic-tolleranza
+#| echo: true
+#| fig-cap: "Campione normativo simulato di 200 persone (istogramma); i trattini sull'asse indicano le 20 osservazioni più basse. Le linee orizzontali sono intervalli di confidenza per il 5° percentile: bilaterale al 95% (dalla 4ª alla 17ª osservazione) e bilaterale al 90% (dalla 5ª alla 16ª), che corrisponde a due intervalli unilaterali al 95%. I punti indicano i limiti di tolleranza esterno (5ª osservazione) e interno (16ª): coincidono con gli estremi dell'intervallo al 90%."
+#| fig-width: 8
+#| fig-height: 5
+#| fig-dpi: 200
+#| out-width: "85%"
+
+# Campione normativo simulato di 200 persone (stessa popolazione degli esempi).
+# Le posizioni (outer_rank, inner_rank, y_inf, y_sup) sono quelle calcolate
+# nel blocco precedente: dipendono solo da N e da p.
+set.seed(2029)
+norm_dat <- 30 * rbeta(N, 9, 1.8)
+norm_sorted <- sort(norm_dat)
+
+# Punteggi corrispondenti alle posizioni
+ci95 <- norm_sorted[c(y_inf, y_sup + 1)]           # IC bilaterale al 95%
+ci90 <- norm_sorted[c(outer_rank, inner_rank)]     # IC bilaterale al 90%
+tol <- norm_sorted[c(outer_rank, inner_rank)]      # limiti di tolleranza
+
+par(mar = c(4.5, 4.5, 1, 1), cex.lab = 1.3, cex.axis = 1.2)
+h <- hist(norm_dat, breaks = seq(0, 30, by = 1), col = "grey85", border = "grey55",
+          xlim = c(10, 30), main = "", xlab = "Punteggio", ylab = "Numero di persone")
+rug(norm_sorted[1:20])                             # le 20 osservazioni più basse
+
+# altezze delle due linee, sopra le barre basse della coda sinistra
+y95 <- 0.55 * max(h$counts)
+y90 <- 0.40 * max(h$counts)
+
+# intervalli di confidenza: linee
+segments(ci95[1], y95, ci95[2], y95, lwd = 4, col = "grey30")
+segments(ci90[1], y90, ci90[2], y90, lwd = 4, col = "steelblue")
+
+# limiti di tolleranza: punti, con una linea verticale fino all'asse
+segments(tol, 0, tol, y90, lty = 3)
+points(tol, c(y90, y90), pch = 21, bg = "white", cex = 2, lwd = 2)
+
+legend("topleft", bty = "n", cex = 1.05,
+       lty = c(1, 1, NA), lwd = c(4, 4, 2), pch = c(NA, NA, 21),
+       pt.cex = 2, pt.bg = "white", col = c("grey30", "steelblue", "black"),
+       legend = c("IC bilaterale 95% (dalla 4ª alla 17ª)",
+                  "IC bilaterale 90% (dalla 5ª alla 16ª)",
+                  "limiti di tolleranza (esterno: 5ª; interno: 16ª)"))
+```
+
+<!-- TODO: collegare con il paragrafo sui Punteggi Equivalenti del Capitolo 3 (metodo-punteggi-equivalenti) quando sarà scritto; aggiungere la sezione "aspetti formali". -->
