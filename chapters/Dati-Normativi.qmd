@@ -990,7 +990,81 @@ Diverso è il caso in cui vogliamo invece inferire un peggioramento. In questo c
 Torniamo all'esempio del capire se una persona ha avuto un peggioramento in seguito ad un trauma cranico. In questo caso, se lo scopo è inferire un peggioramento a partire dal confronto con dati normativi, idealmente il campione normativo dovrebbe essere _il più possibile simile_ alla persona da valutare. In questo caso infatti non vogliamo confrontare con un gruppo arbitrario, ma vogliamo usare i dati normativi e quindi un confronto _normativo_ come surrogato visto che non abbiamo dati precedenti al trauma per un confronto _ipsativo_. 
 Per esempio, supponiamo che la persona prima del trauma si occupasse di matematica a grandi livelli o fosse un campione di scacchi. Idealmente il confronto andrebbe fatto con persone dello stesso livello. Solo allora potremmo sapere se è peggiorata. Confrontando con persone nella media infatti una prestazione ancora sopra la soglia del deficit, potremmo mascherare un peggioramento che in realtà è avvenuto.
 
-<INSERIRE QUI FIGURA ADATTATA IN CUI C'E' PEGGIORAMENTO MA SI PARTE DA PIU' IN ALTO>
+Questo scenario è illustrato nella @fig-peggioramento-sopra-soglia.
+
+```{r}
+#| label: fig-peggioramento-sopra-soglia
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-cap: "Andamento simulato del punteggio a un test per una persona con un livello di prestazione molto superiore alla media prima di un evento acuto, come un trauma cranico (linea verticale). I punti vuoti indicano le valutazioni precedenti all'evento, che nella pratica clinica in genere non sono disponibili; i punti pieni le valutazioni successive. Dopo l'evento il punteggio scende in modo marcato (peggioramento), ma resta al di sopra della soglia per il deficit (linea tratteggiata) e vicino alla media dei dati normativi (linea continua orizzontale). Un confronto con dati normativi generici non permetterebbe quindi di rilevare il peggioramento."
+#| fig-width: 8
+#| fig-height: 4.5
+#| fig-dpi: 200
+#| out-width: "85%"
+
+library(ggplot2)
+
+set.seed(321)
+
+# --- Parametro per includere (o no) l'errore di misurazione nel grafico ---
+includi_errore_misura <- TRUE
+sd_errore <- 0.8
+
+aggiungi_errore_misura <- function(punteggio_vero, sd = sd_errore, includi = includi_errore_misura) {
+  if (includi) {
+    punteggio_vero + rnorm(length(punteggio_vero), mean = 0, sd = sd)
+  } else {
+    punteggio_vero
+  }
+}
+
+soglia <- 16
+media_norme <- 26
+n_pre  <- 3
+n_post <- 4
+tempi <- 0:(n_pre + n_post - 1)
+tempo_evento <- (n_pre - 1) + 0.5
+
+# Persona con livello iniziale molto superiore alla media dei dati normativi,
+# che dopo l'evento acuto scende vicino alla media, ma resta sopra la soglia
+livello_pre  <- 36
+livello_post <- 23
+vero <- c(rep(livello_pre, n_pre), rep(livello_post, n_post))
+
+etichette_fase <- c("Prima dell'evento (in genere non disponibile)", "Dopo l'evento")
+dat <- data.frame(
+  tempo = tempi,
+  punteggio = aggiungi_errore_misura(vero),
+  fase = factor(rep(etichette_fase, times = c(n_pre, n_post)), levels = etichette_fase)
+)
+
+x_freccia <- max(tempi) + 0.45
+
+ggplot(dat, aes(x = tempo, y = punteggio)) +
+  geom_hline(yintercept = media_norme, colour = "grey35", linewidth = 0.6) +
+  annotate("text", x = -0.3, y = media_norme, label = "media dei dati normativi", vjust = -0.7, hjust = 0,
+           colour = "grey35", fontface = "italic", size = 3.3) +
+  geom_hline(yintercept = soglia, linetype = "dashed", colour = "steelblue", linewidth = 0.8) +
+  annotate("text", x = -0.3, y = soglia, label = "soglia per deficit", vjust = -0.7, hjust = 0,
+           colour = "steelblue", fontface = "italic", size = 3.3) +
+  geom_vline(xintercept = tempo_evento, colour = "grey40", linewidth = 0.5) +
+  annotate("text", x = tempo_evento, y = Inf, label = "evento acuto", vjust = 1.5, hjust = -0.05,
+           colour = "grey40", fontface = "italic", size = 3.3) +
+  geom_line(colour = "grey30", linewidth = 0.7, linetype = "dashed") +
+  geom_point(aes(fill = fase), shape = 21, size = 3, colour = "black", stroke = 0.9) +
+  annotate("segment", x = x_freccia, xend = x_freccia, y = livello_pre, yend = livello_post,
+           colour = "black", linewidth = 0.6, arrow = arrow(length = unit(0.25, "cm"))) +
+  annotate("text", x = x_freccia + 0.12, y = (livello_pre + livello_post) / 2, label = "peggioramento",
+           hjust = 0, colour = "black", fontface = "italic", size = 3.3) +
+  scale_fill_manual(name = NULL, values = c("white", "black")) +
+  scale_x_continuous(breaks = tempi) +
+  coord_cartesian(xlim = c(-0.3, max(tempi) + 1.9), ylim = c(5, 41)) +
+  labs(x = "Tempo (valutazioni)", y = "Punteggio al test") +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank(),
+        legend.position = "bottom")
+```
 
 Stessa cosa con un ragionamento inverso: supponiamo la persona fosse nata pretermine e abbia avuto sin da piccola alcuni problemi cognitivi. In questo caso il confronto più adeguato per inferire un peggioramento è quello di persone simili a lui, e non con la popolazione normale. Infatti una prestazione sotto deficit (se confrontato con un generico campione normativo), potrebbe mascherare una prestazione che era già al di sotto della soglia anche prima dell'evento traumatico e quindi un deficit pre-esistente, ma non un peggioramento[^correzione-causa].
 
