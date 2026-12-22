@@ -1,0 +1,71 @@
+\documentclass[tikz]{standalone}
+
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc, decorations.pathreplacing}
+
+\begin{document}
+
+\begin{tikzpicture}[
+    every node/.style={font=\LARGE},
+    very thick,
+    block/.style={
+        draw=black!60,
+        fill=black!5,
+        rounded corners,
+        minimum width=5.2cm,
+        minimum height=2.4cm,
+        text width=4.8cm,
+        align=center,
+        font=\huge\bfseries
+    },
+    inference/.style={
+        block,
+        fill=black!12,
+        minimum width=6.2cm,
+        text width=5.8cm
+    },
+    example/.style={
+        text width=5.8cm,
+        align=center,
+        font=\Large\itshape,
+        text=black!65,
+        execute at begin node={\hyphenpenalty=10000}
+    },
+    bracelabel/.style={
+        font=\Large\itshape,
+        text=black!55,
+        align=center
+    }
+]
+
+% --- Operazione pratica: punteggio e confronto con la soglia ---
+\node[block] (A) at (0,0) {Punteggio al test};
+\node[block] (B) at (7.2,0) {Confronto con la soglia};
+
+\node[example, below=0.4cm of A, text width=4.8cm] (Aex) {\textit{es. punteggio = 14}};
+\node[example, below=0.4cm of B, text width=4.8cm] (Bex) {\textit{es. soglia = 16 $\rightarrow$ sotto soglia}};
+
+\draw[-{Latex[length=5mm]}] (A) -- (B);
+
+% --- Due possibili inferenze ---
+\node[inference] (C) at (15.4,3.4) {Inferenza di un deficit};
+\node[inference] (D) at (15.4,-3.4) {Inferenza di un peggioramento};
+
+\node[example, below=0.4cm of C] (Cex) {\textit{confronto normativo: la prestazione \`e tra le pi\`u basse del gruppo di riferimento}};
+\node[example, below=0.4cm of D] (Dex) {\textit{surrogato del confronto ipsativo: la prestazione \`e pi\`u bassa di quella attesa prima dell'evento}};
+
+\draw[-{Latex[length=5mm]}] (B.east) -- ++(1.2,0) |- (C.west);
+\draw[-{Latex[length=5mm]}] (B.east) -- ++(1.2,0) |- (D.west);
+
+% --- Graffe: stessa operazione, inferenze diverse ---
+\draw[decorate, decoration={brace, amplitude=10pt, mirror}, thick, color=black!45]
+    ($(Aex.west |- Bex.south)+(-0.3,-0.4)$) -- ($(Bex.south east)+(0.3,-0.4)$)
+    node[midway, below=0.5cm, bracelabel] {stessa operazione};
+
+\draw[decorate, decoration={brace, amplitude=10pt}, thick, color=black!45]
+    ($(C.north east)+(0.5,0)$) -- ($(Dex.south east)+(0.5,0)$)
+    node[midway, right=0.5cm, bracelabel, text width=3cm] {inferenze\\ diverse};
+
+\end{tikzpicture}
+
+\end{document}

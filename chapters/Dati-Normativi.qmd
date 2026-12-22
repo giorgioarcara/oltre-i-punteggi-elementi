@@ -963,10 +963,9 @@ Finora abbiamo citato come a partire dai dati normativi possiamo identificare so
 
 Sarà importante approfondire queste due possibilità perché spesso queste due inferenze non sono distinte e questo è legato all'ambiguità terminologica che abbiamo affrontato nel paragrafo [Confusione terminologica nella letteratura](#confusione-terminologica-letteratura).
 
-L'aspetto importante e delicato è che in entrambi i casi, da un punto di vista pratico l'atto è lo stesso: si prende il punteggi o al test e si confronta (dopo eventuali trasformazioni), con una soglia. Come vedremo inoltre nella seconda parte di questo capitolo, dedicata ai metodi statistici, anche i metodi statistici sono esattamente gli stessi. Il tipo di inferenza che però si effettua, è diversa.
+L'aspetto importante e delicato è che in entrambi i casi, da un punto di vista pratico l'atto è lo stesso: si prende il punteggi o al test e si confronta (dopo eventuali trasformazioni), con una soglia. Come vedremo inoltre nella seconda parte di questo capitolo, dedicata ai metodi statistici, anche i metodi statistici sono esattamente gli stessi. Il tipo di inferenza che però si effettua, è diversa. Questo schema è riassunto nella @fig-inferenze-deficit-peggioramento.
 
-<INSERIRE FIGURA TIKZZ QUI, 
-(a) PUNTEGGIO; (b)CONFRONTO SOGLIA; (c) INFERENZA DEFICIT  -> (d) INFERENZA PEGGIORAMENTO (a)-->(b); (b)-->(c); (b)-->(d) >
+![Dal punteggio al test all'inferenza clinica. L'operazione pratica (confrontare il punteggio con una soglia ricavata dai dati normativi) è la stessa, ma da questo confronto si possono trarre due inferenze diverse: un _deficit_, cioè una prestazione tra le più basse rispetto al gruppo di riferimento (confronto normativo), oppure un _peggioramento_, cioè una prestazione più bassa di quella che la persona aveva prima dell'evento (in questo caso i dati normativi fanno da surrogato di un confronto ipsativo).](../Figures/Latex-Fig-Dati-Normativi-Inferenze/Fig_inferenze-deficit-peggioramento.png){#fig-inferenze-deficit-peggioramento fig-align="center" width=95%}
 
 
 ### Inferire un deficit {#inferire-deficit}
