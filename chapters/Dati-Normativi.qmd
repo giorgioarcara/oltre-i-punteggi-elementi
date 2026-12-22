@@ -93,7 +93,7 @@ Cercherò il più possibile di chiarire quando il significato di un certo termin
 
 Uno dei punti cardine di questo libro è infatti l'importanza dell'utilizzo di termini con un significato chiaro e l'impatto di una terminologia vaga nell'influenzare aspetti metodologici, e anche clinici, in neuropsicologia e questo sarà ampiamente discusso nel Capitolo 11.
 
-## Dal punteggio grezzo all'interpretazione, in breve
+## Dal punteggio grezzo all'interpretazione, in breve {#dal-punteggio-interpretazione}
 
 Ricordiamo per un attimo uno degli scopi fondamentali della valutazione neuropsicologica: investigare lo stato di integrità del funzionamento cognitivo di un individuo. Una diagnosi neuropsicologica sullo stato cognitivo spesso passa per la valutazione di specifici domini (attenzione, memoria, funzioni esecutive), con lo scopo di indagare se uno o più domini possa avere un funzionamento anomalo. 
 Quello che avviene nella routine clinica è di fatto molto semplice ed è familiare a chi ha mai visto o svolto una valutazione: un punteggio ottenuto da una persona esaminata è confrontato con una soglia e a partire da questo confronto avviene un'interpretazione. Ad esempio, immaginiamo di ottenere un punteggio di 14 al MoCA[^after-adj] e che questo punteggio sia al di sotto di un'ipotetica soglia pari a 16 che abbiamo ricavato da un articolo scientifico di riferimento: questo potrebbe indicare un risultato con potenziale rilevanza clinica. 
@@ -983,6 +983,10 @@ La seconda possibilità offerta dal confronto di un punteggio con i dati normati
 
 Facendo un esempio pratico: supponiamo di voler valutare una persona che ha avuto un trauma cranico e vogliamo sapere se il trauma cranico ha creato un problema cognitivo. Idealmente se avessimo i punteggi della persona prima del trauma, potremmo confrontare i punteggi precedenti con quelli successivi. Questo però è raramente possibile e allora usiamo i punteggi di persone _simili a quella da valutare_ quindi i dati normativi, per capire se c'è qualcosa che ci suggerisce un peggioramento. Il confronto con i dati normativi diventa, in sostanza, un surrogato dei valori di cui realmente avremmo bisogno: i valori precedenti all'evento, che potrebbero effettivamente suggerirci la presenza di un cambiamento negativo, ovvero di un peggioramento.
 
+:::{.callout-important}
+Nella neuropsicologia clinica dell'adulto, anche quando si parla di _deficit_ (ad esempio "deficit di memoria"), spesso l'interesse reale è capire se c'è stato un _peggioramento_ rispetto al livello di funzionamento precedente della persona, ad esempio in seguito a un evento acuto o all'esordio di una malattia neurodegenerativa. In questi casi il confronto con i dati normativi è solo un surrogato del confronto ipsativo e va interpretato come tale (si veda anche [Confusione terminologica nella letteratura](#confusione-terminologica-letteratura)).
+:::
+
 ### Dati normativi: differenze tra deficit e peggioramento
 Nel corso dei due paragrafi precedenti abbiamo mostrato come lo scopo diverso (identificare un deficit o un peggioramento) comporta requisiti diversi per la composizione del campione normativo. Nel caso di identificazione di un deficit, il campione normativo è scelto in modo arbitrario: un gruppo di persone simili alla persona da valutare per alcune caratteristiche (es. età), ma non per tutte. Avere infatti dei campioni normativi che prendono in considerazione tutte le idiosincrasie della persona da valutare potrebbe portare al paradosso per cui non esisterebbe più un reale deficit. Per questa ragione, per riprendere un esempio fatto in precedenza, se vogliamo valutare la presenza di un deficit in un bambino nato pretermine lo confrontiamo con un gruppo di bambini nati a termine. Questa è una scelta fatta per convenzione, e arbitraria, rispetto a ciò che consideriamo _normale_ e cosa deve comporre i nostri dati normativi, definendo poi le soglie.
 
@@ -1150,30 +1154,474 @@ Di seguito, nella seconda parte di questo capitolo saranno trattati i metodi sta
 
 ## Metodi statistici per i dati normativi
 
+### Campione e popolazione: un riepilogo necessario
+Prima di cominciare a parlare dei diversi metodi statistici utilizzati nel contesto dei dati normativi in neuropsicologia clinica, è utile un breve riepilogo sulla differenza tra _campione_ e _popolazione_. 
+
+Definiamo la _popolazione_ come un'insieme di persone, cose o oggetti che sono di nostro interesse. Ad esempio, una possibile popolazione, nel contesto di dati normativi. Potrebbero essere i bambini privi di problemi neurologici che hanno tra 4 e 6 anni (si veda [Focus: selezionare i partecipanti per i dati normativi](#focus-selezione-partecipanti)). Per studiare una popolazione raccogliamo i dati da un _campione_, che è una porzione o sottoinsieme della più grande popolazione. I dati normativi, sono nella quasi totalità dei casi, un campione estratto da una popolazione di riferimento. Ad esempio, i 200 bambini  bambini privi di disturbi neurologici tra 4 e 6 anni che sono stati raccolti nello sviluppo dei test che formano i dati normativi, sono un campione, estratto dalla più ampia popolazione di tutti i possibili bambini con le stesse carratteristiche.
+Nelle scienze empiriche (inclusa la neuropsicologia) ci si riferisce quasi sempre a campioni perché è spesso impossibile o molto difficile riuscire a raccogliere tutti i dati dell'intera popolazione.
+La statistica inferenziale è quella branca della statistica che ci aiuta a fare inferenze sulla popolazione a partire dal campione (@fig-campione-popolazione). Questo passaggio dal campione alla popolazione è però legittimo solo se il campione è _rappresentativo_ della popolazione (idealmente, estratto in modo casuale). I campioni normativi sono spesso campioni di convenienza e la possibilità di generalizzare dipende quindi da come sono stati selezionati i partecipanti (si veda [Dati normativi e rappresentatività](#dati-normativi-rappresentativita)).
+
+![Popolazione e campione. La popolazione (a sinistra) comprende tutte le persone con le caratteristiche di interesse (ad esempio tutti i bambini tra 4 e 6 anni privi di disturbi neurologici); il campione normativo (evidenziato e ingrandito a destra) è la porzione di cui raccogliamo effettivamente i dati. Le soglie sono calcolate sul campione, ma l'interesse è quasi sempre per la popolazione che il campione rappresenta.](../Figures/Latex-Fig-Dati-Normativi-Campione-Popolazione/Fig_campione-popolazione.png){#fig-campione-popolazione fig-align="center" width=90%}
+
+Perché tutto questo è importante per chi fa neuropsicologia clinica? Le soglie che abbiamo saranno inevitabilmente ottenuti da campioni (si parla in fatti spesso di _campione normativo_), ma raramente l'interesse è nel campione in sé, quanto della popolazione che rappresenta `(\cite{slick2006psychometrics})`{=latex}`(Slick, cap. 1 in Spreen & Strauss, 2006)`{=html}. Questo si ripercuote anche nella fiducia che possiamo dare alle soglie: una soglia calcolata su uno specifico campione è poco interessante se riflette solo il campione, ma non mi aiuta a dire qualcosa sulla popolazione. Tornando al nostro esempio, ci interessa relativamente poco sapere se una prestazione è bassa rispetto a quei specifici 200 bambini che componevano i dati normativi, ma l'interesse è più generico: _la prestazione è bassa rispetto ai bambini con quelle caretteristiche?_. Quest'ultima è una frase che riguarda la popolazione, e non il campione.
+L'importanza di questa distinzione è soprattutto rilevante quando usiamo campioni di piccole dimensioni. Ad esempio, come considerare una cut-off di normalità ottenuto su 20 persone? È abbastanza ovvio dire che non ci interessa classificare una persona sulla base del confronto di quelle specifiche 20 persone, ma quando un campione normativo è sufficientemente grande da poter essere considerato sufficiente? Quali sono gli effetti di usare soglie calcolate su campioni molto piccoli? E siamo sicuri che non possiamo utilizzarli? 
+
+Tutti questi argomenti saranno trattati nel corso di questo capitolo.
+
 ### Percentili 
+Il primo concetto che è importante chiarire è quello di _percentile_, da distinguere da quello di _rango percentile_. Il $k$-esimo percentile è il **punteggio** che delimita il $k$% dei punteggi più bassi di una distribuzione. Ad esempio il 25° percentile è il punteggio che delimita, in una distribuzione di punteggi noti, il 25% dei punteggi più bassi. L'ordine $k$ può essere espresso in percentuale (da 0 a 100) oppure in proporzione (da 0 a 1; in questo caso si parla più in generale di _quantili_). Il _rango percentile_ di un punteggio è invece la **percentuale** di punteggi uguali o inferiori a quel punteggio (esistono anche altre definizioni, che vedremo nel paragrafo [Percentili non parametrici](#percentili-non-parametrici)). Le due nozioni sono una l'inversa dell'altra: il percentile va da una percentuale a un punteggio, il rango percentile da un punteggio a una percentuale.
+Il 5° percentile, spesso usato come _cut-off di normalità_, è il punteggio che delimita il 5% dei punteggi più bassi del campione (nei test in cui punteggi più alti indicano prestazioni peggiori, come tempi di esecuzione o numero di errori, la soglia corrispondente è invece il 95° percentile). Il valore calcolato sul campione è una _stima_ del cut-off nella popolazione di riferimento, che è ciò che realmente ci interessa.
+
+L'utilità dei percentili è chiara ed è stata discussa già nel paragrafo [Dal punteggio grezzo all'interpretazione, in breve](#dal-punteggio-interpretazione). Trasformare un punteggio grezzo, che è in una scala arbitraria, nel suo rango percentile (cioè nella percentuale di persone che ottengono quel punteggio o uno peggiore) esprime immediatamente dove si colloca il punteggio: è da considerare alto se molte persone ottengono un punteggio uguale o inferiore, basso se poche persone lo ottengono.
+
+Esistono due approcci principali per stimare il rango percentile di un punteggio: uno parametrico, che passa per il punteggio $z$ e assume che i punteggi seguano una distribuzione normale, e uno non parametrico, basato sull'ordinamento dei punteggi osservati (i [percentili non parametrici](#percentili-non-parametrici)).
+
 <!-- forse non mettere percentili, ma mettere direttamente z-scores come prima -->
 
-### Z-score
+### Z-score (punteggi z)
+La trasformazione in punteggi $z$ è una degli strumenti più potenti in statistica, in diversi ambiti. La sua importanza è dovuta anche alla sua semplicità e interpretabilità. 
 
-#### Limiti degli z-score
+$$z = \frac{x - \bar{X}}{s}$$
 
-### Ranghi percentili
-<!-- titolo alternativo: "Percentili non parametrici" -->
+In cui $x$ è il punteggio della persona da valutare, $z$ è lo stesso punteggio trasformato in punteggio $z$, $\bar{X}$ è la media del campione normativo e $s$ è la deviazione standard del campione normativo. Si usano qui le lettere latine ($\bar{X}$, $s$) e non quelle greche ($\mu$, $\sigma$), che indicano media e deviazione standard della _popolazione_: nella pratica disponiamo solo di stime ottenute dal campione e, come vedremo, la differenza diventa importante con campioni piccoli (si veda [Limiti dei punteggi z](#limiti-punteggi-z)).
 
-#### Limiti dei percentili non parametrici
+Dopo la trasformazione, i punteggi del campione normativo hanno media pari a $0$ e deviazione standard pari a $1$, e il punteggio $z$ esprime la distanza dalla media in unità di deviazione standard (ad esempio, $z = -2$ indica un punteggio due deviazioni standard sotto la media). È importante notare che si tratta di una trasformazione _lineare_: cambia la scala, ma **non la forma** della distribuzione. Se i punteggi del campione normativo hanno una distribuzione asimmetrica, anche i corrispondenti punteggi $z$ avranno la stessa distribuzione asimmetrica: la trasformazione in punti $z$ non rende "normali" i dati.
+Questo rende anche su scale molto diverse interpretabili perché riportati ad una scala unica, riferito ai punteggi osservati nei campioni normativi. 
+I punti z sono facilmente e radidamente interpretabili: un punteggio pari a $0$ è un punteggio esattamente nella media, un punteggio inferiore a $0$ è un punteggio inferiore alla media e quanto più è negativo, quanto più è lontano dalla media. Viceversa, un punteggio maggiore di $0$ è un punteggio superiore alla medio e quanto è più alto, quanto è più alto rispetto alla media. 
 
-### Considerare l'incertezza di stima
+Consideriamo due test con scale molto diverse.
 
-#### Intervalli di confidenza
+**Test A**, un ipotetico test di memoria con punteggi da 0 a 15. Nel campione normativo la media è $\bar{X} = 10$ e la deviazione standard è $s = 2$. Una persona ottiene $x = 7$:
+
+$$z = \frac{7 - 10}{2} = \frac{-3}{2} = -1.5$$
+
+**Test B**, un ipotetico test di fluenza verbale, in cui il punteggio è il numero di parole prodotte. Nel campione normativo $\bar{X} = 40$ e $s = 10$. La stessa persona produce $x = 30$ parole:
+
+$$z = \frac{30 - 40}{10} = \frac{-10}{10} = -1$$
+
+|                             | Test A           | Test B           |
+|-----------------------------|------------------|------------------|
+| Scala dei punteggi          | da 0 a 15        | numero di parole |
+| Media ($\bar{X}$)           | 10               | 40               |
+| Deviazione standard ($s$)   | 2                | 10               |
+| Punteggio osservato ($x$)   | 7                | 30               |
+| Differenza dalla media      | $-3$             | $-10$            |
+| Punteggio $z$               | $-1.5$           | $-1$             |
+
+In punti grezzi la differenza dalla media è molto più grande nel Test B (10 punti contro 3) e si potrebbe essere tentati di considerare quella la prestazione peggiore. I punti $z$ mostrano invece il contrario: nel Test A la prestazione si colloca 1.5 deviazioni standard sotto la media, nel Test B una sola. Una volta riportati sulla stessa scala, i due punteggi diventano confrontabili.
+
+Uno dei motivi per cui la trasformazione in punti $z$ è molto popolare in neuropsicologia clinica è anche la facilità di trasformazione, sotto certe condizioni, di un punteggio $z$ in un percentile. Quello che però vedremo, in questo e ne prossimo paragrafo, è che spesso le condizioni che rendono possibile questo passaggio, non sono rispettate, rendendo inaccurata la loro traduzione in percentili, e quindi in soglie (il punteggio $z$ resta comunque una misura valida della distanza dalla media). Diversi test neuropsicologici usano la trasformazione in punteggi $z$ per fornire una classificazione dei pazienti. Ad esempio, i criteri neuropsicologici per il _Mild Cognitive Impairment_ proposti da Jak e colleghi considerano compromesso un dominio cognitivo quando almeno due punteggi dello stesso dominio si collocano oltre una deviazione standard sotto la media normativa, cioè con $z < -1$ `(\cite{jak2009quantification})`{=latex}`(Jak et al., 2009)`{=html}. In ambito italiano, i dati normativi aggiornati della _Brief Repeatable Battery of Neuropsychological Tests_ (BRB-N), molto usata nella sclerosi multipla, forniscono punteggi $z$ corretti per le principali variabili demografiche `(\cite{tedone2024brief})`{=latex}`(Tedone et al., 2024)`{=html}. Anche le scale Wechsler, come la WAIS-IV, esprimono i risultati in punteggi standardizzati riconducibili ai punti $z$ `(\cite{wechsler2008wais,orsini2013wais})`{=latex}`(Wechsler, 2008; Orsini & Pezzuti, 2013)`{=html}, come vedremo nel paragrafo [Altri punteggi standardizzati: punti T, QI e punteggi ponderati](#altri-punteggi-standardizzati).
+
+Questo mappaggio tra $z$-score e percentili ci porta ad avere dei valori noti di possibile rilevanza. In particolare, se la distribuzione è normale, un punteggio $z$ pari a $-1.645$ corrisponde al 5° percentile (e $z = -2$ a circa il 2.3°). Questa corrispondenza è rappresentata nella @fig-z-percentili.
+
+```{r}
+#| label: fig-z-percentili
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-cap: "Corrispondenza tra punteggi z (asse inferiore) e percentili (asse superiore) in una distribuzione normale standard. L'area evidenziata a sinistra di z = -1.645 corrisponde al 5% dei punteggi più bassi. Questa corrispondenza vale solo se la distribuzione dei punteggi è normale."
+#| fig-width: 8
+#| fig-height: 4
+#| fig-dpi: 200
+#| out-width: "85%"
+
+library(ggplot2)
+
+# Valori z notevoli e percentili corrispondenti nella distribuzione normale standard
+z_notevoli <- c(-2, -1.645, -1, 0, 1, 2)
+etichette_z <- c("-2", "-1.645", "-1", "0", "1", "2")
+etichette_perc <- paste0(formatC(100 * pnorm(z_notevoli), format = "f", digits = 1), "°")
+
+curva <- data.frame(z = seq(-3.5, 3.5, length.out = 500))
+curva$densita <- dnorm(curva$z)
+coda <- subset(curva, z <= -1.645)
+
+ggplot(curva, aes(x = z, y = densita)) +
+  geom_area(data = coda, fill = "steelblue", alpha = 0.45) +
+  geom_line(linewidth = 0.8, colour = "grey20") +
+  geom_vline(xintercept = -1.645, linetype = "dashed", colour = "steelblue", linewidth = 0.7) +
+  annotate("text", x = -2.35, y = 0.07, label = "5% dei\npunteggi", colour = "steelblue",
+           fontface = "italic", size = 3.3, lineheight = 0.9) +
+  scale_x_continuous(
+    name = "Punteggio z",
+    breaks = z_notevoli, labels = etichette_z,
+    sec.axis = dup_axis(name = "Percentile", labels = etichette_perc)
+  ) +
+  coord_cartesian(xlim = c(-3.3, 3.3)) +
+  labs(y = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank(),
+        axis.text.y = element_blank(),
+        panel.grid.major.y = element_blank())
+```
+
+Questa mappaggio da punti $z$ a percentili non è però scontato ed è uno dei temi del prossimo paragrafo.
+
+#### Altri punteggi standardizzati: punti T, QI e punteggi ponderati {#altri-punteggi-standardizzati}
+Molte scale usate in clinica non esprimono i risultati direttamente in punti $z$, ma su scale con media e deviazione standard fissate per convenzione:
+
+- **punti T**: media 50, deviazione standard 10 (usati, ad esempio, in diversi questionari e batterie neuropsicologiche);
+- **punteggi standard** (o di QI): media 100, deviazione standard 15 (ad esempio i quozienti e gli indici delle scale Wechsler);
+- **punteggi ponderati**: media 10, deviazione standard 3 (ad esempio i subtest delle scale Wechsler).
+
+Il legame con i punti $z$ è diretto: ciascuno di questi punteggi si ottiene come
+
+$$\text{punteggio} = \text{media della scala} + \text{DS della scala} \times z$$
+
+ad esempio $T = 50 + 10z$ e $QI = 100 + 15z$ `(\cite{slick2006psychometrics})`{=latex}`(Slick, cap. 1 in Spreen & Strauss, 2006)`{=html}. Un punteggio $z = -1.5$ corrisponde quindi a $T = 35$, a un punteggio standard di $77.5$ e a un punteggio ponderato di $5.5$.
+
+Va distinto però _come_ si arriva a questi punteggi. In alcuni casi sono semplici trasformazioni lineari dei punti $z$ calcolati con media e deviazione standard del campione: in questo caso ereditano esattamente le stesse proprietà e le stesse assunzioni dei punti $z$ (la forma della distribuzione non cambia e la corrispondenza con un percentile vale solo se la distribuzione è normale). In altri casi, come nelle scale Wechsler, si tratta di punteggi _normalizzati_: il punteggio grezzo viene prima trasformato nel suo rango percentile nel campione normativo e poi nel punteggio $z$ che, in una distribuzione normale, corrisponde a quel percentile. In questo modo la distribuzione dei punteggi standardizzati è resa approssimativamente normale per costruzione e la corrispondenza con i percentili è garantita, almeno entro i limiti del campione normativo `(\cite{wechsler2008wais})`{=latex}`(Wechsler, 2008)`{=html}. Prima di tradurre un punto T o un QI in un percentile è quindi utile sapere quale dei due procedimenti è stato usato.
+
+### Limiti dei punteggi z {#limiti-punteggi-z}
+La trasformazione di punteggi $z$ in percentili può essere utilizzata solo in certe specifiche condizioni e se certe assunzioni sono rispettate. Le assunzioni che permettono la trasformazione da punteggi $z$ a percentili sono le seguenti:
+
+- **forma della distribuzione**: la distribuzione dei punteggi nella _popolazione_ deve essere normale, in particolare nelle _code_, che sono proprio la zona di interesse clinico (ad esempio il 5° percentile). Una distribuzione può apparire approssimativamente normale al centro e discostarsene molto nelle code; i punteggi dei test neuropsicologici, inoltre, sono spesso discreti, limitati (es. da 0 a 30) e con effetti soffitto o pavimento;
+- **precisione delle stime**: media e deviazione standard del campione devono essere stime sufficientemente precise dei valori della popolazione, cosa che richiede un campione sufficientemente numeroso.
+
+Le due assunzioni riguardano problemi diversi e non vanno confuse. Aumentare la numerosità del campione rende più _precise_ le stime di media e deviazione standard, ma non rende normale una distribuzione che non lo è: se un test ha un effetto soffitto, la distribuzione dei punteggi resta asimmetrica sia con 20 sia con 2000 persone (anzi, con più dati l'asimmetria diventa più evidente). Il teorema del limite centrale, che spesso viene invocato a questo proposito, riguarda la distribuzione delle _medie_ campionarie, non quella dei singoli punteggi.
+
+In assenza di queste infatti il valore in $z$-score può non corrispondere ad un certo percentile e questo ovviamente rende più difficile l'intepretazione. L'esempio sotto mostra un caso in cui uno $z$-score può non corrispondere ad un percentile noto.
+
+Un ulteriore limite dell'utilizzo dei punteggi z per le soglie è il fatto che la soglia in sé non tiene conto della _numerosità campionaria_ ossia di quanto grande è il campione normativo e quindi, quanto bene approssima il valore della popolazione. Nella formula dei punti $z$, $z = \frac{x - \bar{X}}{s}$, la numerosità entra solo indirettamente (nel calcolo di $s$), ma il punteggio $z$ non esprime in alcun modo l'_incertezza_ delle stime: a parità di media e deviazione standard, il punteggio $z$ è lo stesso sia che il campione sia di 20 sia di 2000 persone. Trattare le stime di un campione piccolo come se fossero i valori della popolazione porta a sovrastimare quanto un punteggio sia anomalo `(\cite{crawford1998comparing})`{=latex}`(Crawford & Howell, 1998)`{=html}.
+
+Come vedremo nel corso dei successivi paragrafi, esistono modi per tenere in considerazione l'incertezza di questa stima, ad esempio tramite il calcolo di intervalli di confidenza (si veda [Intervalli di confidenza](#intervalli-confidenza)).
+
+```{r}
+#| label: calcoli-esempio-asimmetrico
+#| include: false
+
+# Campione normativo simulato con effetto soffitto (distribuzione asimmetrica)
+set.seed(2026)
+n_beta <- 200
+punteggi_beta <- round(30 * rbeta(n_beta, shape1 = 9, shape2 = 1.8))
+
+media_beta <- mean(punteggi_beta)
+ds_beta <- sd(punteggi_beta)
+soglia_z_beta <- media_beta - 1.645 * ds_beta                  # soglia "5%" secondo i punti z
+perc_sotto_soglia_z <- 100 * mean(punteggi_beta <= soglia_z_beta)  # % reale di punteggi <= soglia
+p5_empirico <- quantile(punteggi_beta, probs = 0.05, type = 7)   # 5° percentile osservato
+
+# Un punteggio di esempio
+x_es <- 19
+z_es <- (x_es - media_beta) / ds_beta
+perc_normale_es <- 100 * pnorm(z_es)                     # percentile "secondo la normale"
+rango_es <- 100 * mean(punteggi_beta <= x_es)            # rango percentile osservato
+
+f1 <- function(v) formatC(v, format = "f", digits = 1)
+f2 <- function(v) formatC(v, format = "f", digits = 2)
+```
+
+Vediamo un esempio con dati simulati. Immaginiamo un test con punteggi da 0 a 30 in cui la maggior parte delle persone sane ottiene punteggi alti (un _effetto soffitto_, frequente in molti test di screening). Il campione normativo è composto da `r n_beta` persone e la distribuzione dei punteggi è asimmetrica, con una coda verso i punteggi bassi (@fig-z-distribuzione-asimmetrica).
+
+Nel campione la media è $\bar{X} =$ `r f2(media_beta)` e la deviazione standard è $s =$ `r f2(ds_beta)`. Se assumiamo che la distribuzione sia normale, la soglia corrispondente al 5° percentile è il punteggio con $z = -1.645$:
+
+$$x_{soglia} = \bar{X} - 1.645 \times s = `r f2(media_beta)` - 1.645 \times `r f2(ds_beta)` = `r f2(soglia_z_beta)`$$
+
+Nel campione, però, la percentuale di persone con un punteggio uguale o inferiore a questa soglia non è il 5%, ma il `r f1(perc_sotto_soglia_z)`%, e il 5° percentile osservato direttamente nei dati è `r f1(p5_empirico)`.
+
+La differenza può sembrare piccola, ma può cambiare la classificazione di un paziente. Consideriamo una persona che ottiene `r x_es`:
+
+$$z = \frac{`r x_es` - `r f2(media_beta)`}{`r f2(ds_beta)`} = `r f2(z_es)`$$
+
+Se la distribuzione fosse normale, questo punteggio $z$ corrisponderebbe al `r f1(perc_normale_es)`° percentile, cioè sotto la soglia del 5%: la prestazione verrebbe classificata come deficitaria. Nel campione normativo, però, il `r f1(rango_es)`% delle persone sane ottiene un punteggio uguale o inferiore a `r x_es`: il rango percentile osservato è sopra il 5% e la stessa prestazione sarebbe classificata nella norma. Con distribuzioni asimmetriche, quindi, il punteggio $z$ può far apparire una prestazione più anomala (o meno anomala) di quanto sia realmente rispetto al campione normativo. Quando la distribuzione dei punteggi dei controlli non è normale, la percentuale reale di persone sane classificate come deficitarie può essere sensibilmente diversa dal 5% atteso `(\cite{crawford2006testing})`{=latex}`(Crawford et al., 2006)`{=html}.
+
+```{r}
+#| label: fig-z-distribuzione-asimmetrica
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-cap: "Distribuzione dei punteggi in un campione normativo simulato di 200 persone, con effetto soffitto (istogramma). La curva punteggiata è la distribuzione normale con la stessa media e deviazione standard del campione. La linea tratteggiata indica la soglia calcolata con i punti z (media - 1.645 DS), la linea continua il 5° percentile osservato nei dati. Le due soglie non coincidono perché la distribuzione non è normale."
+#| fig-width: 8
+#| fig-height: 4.5
+#| fig-dpi: 200
+#| out-width: "85%"
+
+library(ggplot2)
+
+dat_beta <- data.frame(punteggio = punteggi_beta)
+curva_norm <- data.frame(punteggio = seq(0, 33, length.out = 400))
+curva_norm$densita <- dnorm(curva_norm$punteggio, mean = media_beta, sd = ds_beta)
+
+ggplot(dat_beta, aes(x = punteggio)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 1, boundary = -0.5,
+                 fill = "grey80", colour = "grey45") +
+  geom_line(data = curva_norm, aes(x = punteggio, y = densita), colour = "grey20",
+            linewidth = 0.7, linetype = "dotted") +
+  geom_vline(xintercept = soglia_z_beta, colour = "steelblue", linewidth = 0.9, linetype = "dashed") +
+  geom_vline(xintercept = p5_empirico, colour = "black", linewidth = 0.9) +
+  annotate("text", x = soglia_z_beta, y = Inf, vjust = 1.5, hjust = -0.05, colour = "steelblue",
+           fontface = "italic", size = 3.3,
+           label = paste0("soglia z = -1.645\n(", f1(soglia_z_beta), ")")) +
+  annotate("text", x = p5_empirico, y = Inf, vjust = 1.5, hjust = 1.05, colour = "black",
+           fontface = "italic", size = 3.3,
+           label = paste0("5° percentile osservato\n(", f1(p5_empirico), ")")) +
+  scale_x_continuous(breaks = seq(0, 30, 5)) +
+  coord_cartesian(xlim = c(5, 31)) +
+  labs(x = "Punteggio", y = "Densità") +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank())
+```
+
+### Percentili non parametrici {#percentili-non-parametrici}
+
+Un'alternativa diffusa all'utilizzo dei punti $z$ è quella dei _percentili non parametrici_, che si calcolano tramite i _ranghi percentili_. Il rango percentile di un punteggio è la percentuale di persone del campione normativo che ottengono un punteggio uguale o inferiore. Il calcolo è molto semplice: si ordinano i dati dal più basso al più alto e, per ciascun punteggio, si calcola la percentuale di osservazioni uguali o inferiori. Viceversa, il percentile non parametrico di ordine $k$ è il punteggio osservato che delimita il $k$% delle osservazioni più basse.
+
+Va chiarito un dettaglio che ha conseguenze pratiche: il punteggio stesso va incluso nel conteggio oppure no? In letteratura e nei software coesistono tre definizioni di rango percentile `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}:
+
+- **A**: la percentuale di persone del campione con un punteggio _inferiore_ a quello considerato (il punteggio stesso è escluso);
+- **B**: la percentuale di persone con un punteggio _uguale o inferiore_ (il punteggio stesso è incluso);
+- **C**: la percentuale di persone con un punteggio inferiore, più _metà_ di quelle che ottengono esattamente lo stesso punteggio:
+
+$$\text{rango percentile} = \frac{m + 0.5k}{N} \times 100$$
+
+dove $m$ è il numero di persone del campione normativo con un punteggio inferiore, $k$ il numero di persone con lo stesso punteggio e $N$ la numerosità del campione. Crawford e colleghi raccomandano la definizione C: se si assume che il punteggio sia la versione "arrotondata" di un'abilità continua, tra le persone con lo stesso punteggio circa metà si collocherebbe sotto e metà sopra `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}. Quando i punteggi sono tutti diversi tra loro, le tre definizioni danno risultati simili; quando molte persone ottengono lo stesso punteggio (i _ties_, che vedremo tra poco), possono dare risultati molto diversi. Per semplicità, negli esempi di questo capitolo useremo la definizione B, ma quando si leggono dati normativi espressi in percentili è utile sapere quale definizione è stata adottata.
+
+Consideriamo un campione normativo (volutamente molto piccolo) di 10 persone, con i seguenti punteggi, già ordinati e tutti diversi tra loro: 3, 7, 9, 12, 14, 15, 18, 21, 24, 27. Il rango percentile di ciascun punteggio si ottiene dividendo la sua posizione nell'ordinamento (il _rango_) per il numero totale di osservazioni e moltiplicando per 100:
+
+| Punteggio        | 3   | 7   | 9   | 12  | 14  | 15  | 18  | 21  | 24  | 27   |
+|------------------|-----|-----|-----|-----|-----|-----|-----|-----|-----|------|
+| Rango            | 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   | 9   | 10   |
+| Rango percentile | 10% | 20% | 30% | 40% | 50% | 60% | 70% | 80% | 90% | 100% |
+
+Ad esempio, il punteggio 12 ha rango 4: $\frac{4}{10} \times 100 = 40\%$, cioè il 40% del campione ottiene un punteggio uguale o inferiore a 12. Un paziente che ottenesse 12 si collocherebbe quindi al 40° percentile di questo campione.
+
+Con la definizione C, il rango percentile di 12 sarebbe invece $\frac{3 + 0.5}{10} \times 100 = 35\%$. Anche il calcolo inverso (quale punteggio corrisponde a un certo percentile) può essere fatto in modi diversi, e software statistici diversi possono restituire valori leggermente diversi per lo stesso percentile, soprattutto con campioni piccoli `(\cite{hyndman1996sample})`{=latex}`(Hyndman & Fan, 1996)`{=html}. Con soli 10 punteggi, inoltre, ogni osservazione "vale" il 10% del campione: non è possibile distinguere ranghi percentili intermedi, ad esempio tra il 2% e il 9%.
+
+La "risoluzione" dei percentili dipende dal numero di osservazioni e dal numero di valori distinti osservati: con 20 persone, ad esempio, ciascuna osservazione corrisponde al 5% del campione, per cui il 5° percentile coincide con il punteggio più basso osservato e al di sotto del 5% non è possibile distinguere nulla. In compenso, il calcolo non richiede alcuna assunzione sulla forma della distribuzione.
+
+#### Limiti dei percentili
+ Il principale limite è nella possibile risoluzione dei percentili che dipende dalla numerosità di singoli valori osservati e dal numero di osservazioni che hanno ottenuto lo stesso punteggio (chiamati _ties_). 
+ 
+Immaginiamo un campione normativo di 100 persone, per un test con punteggi da 0 a 10, in cui 8 persone ottengono il punteggio minimo, 0 (@fig-ranghi-ties). Il rango percentile di 0 è quindi $\frac{8}{100} \times 100 = 8\%$. Poiché nessun punteggio è inferiore a 0, il 2° e il 5° percentile coincidono: sono entrambi pari a 0. Un paziente che ottiene 0 non può essere collocato con più precisione: non possiamo sapere se la sua prestazione sia tra il 2% più basso della popolazione, tra il 5% o "solo" tra l'8%. Con una soglia al 5° percentile, un punteggio di 0 sarebbe classificato come deficitario anche se l'8% del campione normativo, composto da persone sane, ottiene lo stesso punteggio. Se invece si ragiona sul rango percentile del paziente, la definizione adottata conta molto: con la definizione A il rango percentile di 0 è 0%, con la B è 8% e con la C è $\frac{0 + 0.5 \times 8}{100} \times 100 = 4\%$. Lo stesso punteggio risulterebbe quindi sotto la soglia del 5% con le definizioni A e C, ma sopra con la B.
+
+```{r}
+#| label: fig-ranghi-ties
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-cap: "Campione normativo ipotetico di 100 persone (test con punteggi da 0 a 10). Sopra ogni barra è riportato il rango percentile, cioè la percentuale di persone con punteggio uguale o inferiore. Otto persone ottengono 0: il rango percentile di 0 è l'8% e non è possibile distinguere il 2° dal 5° percentile, che coincidono entrambi con il punteggio 0."
+#| fig-width: 8
+#| fig-height: 4.5
+#| fig-dpi: 200
+#| out-width: "85%"
+
+library(ggplot2)
+
+# Campione normativo ipotetico di 100 persone: 8 persone ottengono 0
+frequenze_ties <- c(8, 4, 6, 9, 12, 15, 14, 12, 10, 6, 4)
+dat_ties <- data.frame(punteggio = 0:10, frequenza = frequenze_ties)
+dat_ties$rango <- cumsum(dat_ties$frequenza) / sum(dat_ties$frequenza) * 100
+dat_ties$evidenzia <- dat_ties$punteggio == 0
+
+ggplot(dat_ties, aes(x = punteggio, y = frequenza, fill = evidenzia)) +
+  geom_col(width = 0.8, colour = "grey40") +
+  geom_text(aes(label = paste0(rango, "%")), vjust = -0.5, size = 3.1, colour = "grey25") +
+  annotate("text", x = 0.6, y = 17.5, hjust = 0, size = 3.3, fontface = "italic", colour = "steelblue",
+           label = "8 persone su 100 ottengono 0:\nil rango percentile di 0 è 8%,\nquindi 2° e 5° percentile coincidono (= 0)") +
+  scale_fill_manual(values = c(`TRUE` = "steelblue", `FALSE` = "grey80"), guide = "none") +
+  scale_x_continuous(breaks = 0:10) +
+  scale_y_continuous(limits = c(0, 21)) +
+  labs(x = "Punteggio", y = "Numero di persone",
+       caption = "Sopra ogni barra: rango percentile (% di persone con punteggio uguale o inferiore)") +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+        plot.caption = element_text(colour = "grey40", hjust = 0))
+```
+ 
+ Come per gli z-score, un calcolo di un certo rango percentile è da solo, una definizione sul _campione_ e non ci dice necessariamente un'informazione che rappresenta bene il rango percentile a livello di popolazione. Inoltre, l'assenza di assunzioni sulla forma della distribuzione non elimina l'assunzione che il campione sia rappresentativo, e le stime nelle code (come il 5° percentile) sono particolarmente instabili, perché dipendono da pochissime osservazioni (si veda [Intervalli di confidenza](#intervalli-confidenza)).
+
+#### Considerare l'incertezza di stima: Intervalli di confidenza {#intervalli-confidenza}
+Tutti i metodi proposti finora per calcolare le soglie hanno evidenziato un limite comune: forniscono percentili (e soglie) che si riferiscono al _campione_, ma non alla popolazione.
+In alcuni casi è possibile accompagnare la soglia con un'indicazione della sua incertezza e il metodo più comune è l' _intervallo di confidenza_.
+Un intervallo di confidenza è un intervallo di valori plausibili per un parametro della popolazione (ad esempio il 5° percentile nella popolazione), calcolato a partire dai dati del campione. È delimitato da un _limite inferiore_ e da un _limite superiore_ ed è associato a un _livello di confidenza_, in genere del 95% `(\cite{illowsky2023introductory})`{=latex}`(Illowsky & Dean, 2023)`{=html}.
+Esso può essere calcolato intorno ad alcuni dei concetti finora espressi. Nel caso dei dati normativi ci sono due possibilità, che riprendono la distinzione tra percentile e rango percentile vista all'inizio di questa sezione: si può costruire un intervallo intorno al _rango percentile_ di un punteggio (una percentuale: quale percentuale della popolazione ottiene un punteggio uguale o inferiore a quello del paziente?) oppure intorno a un _percentile_ (un punteggio: quale punteggio delimita il 5% più basso della popolazione?). Di seguito sono fornite le formule per entrambi i casi.
+
+**Intervallo di confidenza intorno al rango percentile di un punteggio.** Il rango percentile è una proporzione moltiplicata per 100 e si possono quindi usare i metodi per gli intervalli di confidenza delle proporzioni. Crawford e colleghi propongono di considerare come numero di "successi" $x = m + 0.5k$ (il numeratore della definizione C) su $N$ persone e di usare il metodo di Clopper-Pearson `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}. I limiti dell'intervallo di confidenza al 95% per la proporzione si ottengono dalla distribuzione Beta:
+
+$$\text{limite inferiore} = B_{0.025}(x,\; N - x + 1) \qquad \text{limite superiore} = B_{0.975}(x + 1,\; N - x)$$
+
+dove $B_q(a, b)$ indica il quantile $q$ di una distribuzione Beta con parametri $a$ e $b$, disponibile in qualsiasi software statistico (ad esempio con la funzione `qbeta()` in R). Moltiplicando i due limiti per 100 si ottiene l'intervallo per il rango percentile. Nell'esempio di Crawford e colleghi, un paziente ottiene un punteggio che, in un campione normativo di $N = 80$ persone, è ottenuto anche da $k = 4$ persone, mentre $m = 10$ persone ottengono un punteggio inferiore. Il rango percentile è $\frac{10 + 0.5 \times 4}{80} \times 100 = 15$ e l'intervallo di confidenza al 95% va da 8.00 a 24.74: nella popolazione, il punteggio del paziente potrebbe collocarsi tra circa l'8° e circa il 25° percentile[^crawford-ties].
+
+[^crawford-ties]: Crawford e colleghi propongono anche una variante del metodo che tiene conto dell'incertezza aggiuntiva dovuta ai punteggi uguali (_ties_) e che, nello stesso esempio, fornisce un intervallo leggermente più ampio (da 7.39 a 25.48), oltre a una versione bayesiana dello stesso calcolo `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}. Questi aspetti sono affrontati più in dettaglio nella _Parte II – Approfondimenti tecnici_.
+
+<!-- Per Parte II – Approfondimenti tecnici: intervalli per i ranghi percentili (Crawford, Garthwaite & Slick, 2009, Clin Neuropsychol 23:1173-1195).
+- Variante con ties: il numero di membri del campione con lo stesso punteggio che si collocherebbero sotto il caso, sul punteggio continuo sottostante, va da 0 a k, con k+1 possibilità equiprobabili. Limite inferiore: si cerca la Bin(N, p) che ha come quantile 0.025 la media A delle k+1 probabilità che x sia minore di m+0, m+1, ..., m+k (Appendix A.1 e A.4 del paper); analogo per il limite superiore. Esempio: 7.39-25.48.
+- Variante mid-p (Appendix A.2): esempio 7.79-24.86.
+- Versione bayesiana: prior di Jeffreys Beta(0.5, 0.5); senza ties la posterior è Beta(0.5 + x, 0.5 + N - x), con x = numero di persone sotto il punteggio del caso. Estensione ai ties nel paper.
+-->
+
+**Intervallo di confidenza intorno a un percentile.** In questo caso l'interesse è per il punteggio che delimita una certa percentuale della popolazione, ad esempio il 5° percentile, cioè la soglia stessa. Facchin, Arcara e Priftis descrivono tre metodi `(\cite{facchin2026moving})`{=latex}`(Facchin et al., 2026)`{=html}:
+
+- **metodo binomiale**: si ordinano gli $N$ punteggi del campione dal più basso al più alto, indicando con $x_{(i)}$ l'$i$-esimo punteggio in ordine crescente. Il numero di persone del campione con un punteggio inferiore al vero percentile $p$ della popolazione segue una distribuzione binomiale $\text{Bin}(N, p)$ e i limiti dell'intervallo sono quindi due osservazioni del campione:
+
+  $$\text{IC}_{95\%} = \left[x_{(r)},\; x_{(s)}\right] \qquad r = \text{Bin}^{-1}_{0.025}(N, p) \qquad s = \text{Bin}^{-1}_{0.975}(N, p) + 1$$
+
+  dove $\text{Bin}^{-1}_q(N, p)$ è il quantile $q$ della distribuzione binomiale (ad esempio con la funzione `qbinom()` in R);
+- **metodo Beta**: sfrutta il fatto che, qualunque sia la distribuzione dei punteggi, la proporzione della popolazione che si colloca al di sotto dell'$i$-esimo punteggio ordinato segue una distribuzione $\text{Beta}(i,\; N + 1 - i)$. Fornisce risultati molto simili a quelli del metodo binomiale;
+- **bootstrap**: si estraggono dal campione normativo, con reinserimento, migliaia di nuovi campioni della stessa numerosità, si calcola il percentile in ciascuno e si usano il 2.5° e il 97.5° percentile della distribuzione così ottenuta come limiti dell'intervallo. È un metodo molto flessibile; nei dati analizzati da Facchin e colleghi ha prodotto intervalli molto più stretti degli altri due metodi.
+
+Tutti e tre i metodi sono non parametrici: non richiedono assunzioni sulla forma della distribuzione dei punteggi.
+
+```{r}
+#| label: calcoli-ic-percentili
+#| include: false
+
+# Campione normativo simulato: 120 punteggi già corretti per le variabili demografiche
+# (quindi continui), con effetto soffitto
+a_ic <- 9
+b_ic <- 1.8
+n_ic <- 120
+set.seed(79)
+punteggi_ic <- 30 * rbeta(n_ic, a_ic, b_ic)
+ordinati_ic <- sort(punteggi_ic)
+
+# Intervallo di confidenza al 95% per il percentile p (metodo binomiale)
+ic_percentile <- function(ordinati, p, livello = 0.95) {
+  n <- length(ordinati)
+  alpha <- 1 - livello
+  r <- max(1, qbinom(alpha / 2, n, p))
+  s <- min(n, qbinom(1 - alpha / 2, n, p) + 1)
+  k <- max(1, ceiling(p * n))
+  list(p = p, k = k, r = r, s = s,
+       stima = ordinati[k], inf = ordinati[r], sup = ordinati[s],
+       copertura = pbinom(s - 1, n, p) - pbinom(r - 1, n, p))
+}
+ic5 <- ic_percentile(ordinati_ic, 0.05)
+ic50 <- ic_percentile(ordinati_ic, 0.50)
+
+# Popolazione: vero 5° percentile (noto perché i dati sono simulati)
+vero_p5 <- 30 * qbeta(0.05, a_ic, b_ic)
+
+# Altri 49 campioni dalla stessa popolazione, per la figura sulla copertura
+set.seed(1001)
+altri_ic <- t(replicate(49, {
+  o <- sort(30 * rbeta(n_ic, a_ic, b_ic))
+  i <- ic_percentile(o, 0.05)
+  c(inf = i$inf, sup = i$sup)
+}))
+copertura_dat <- data.frame(
+  campione = 1:50,
+  inf = c(ic5$inf, altri_ic[, "inf"]),
+  sup = c(ic5$sup, altri_ic[, "sup"]),
+  esempio = c(TRUE, rep(FALSE, 49))
+)
+copertura_dat$contiene <- copertura_dat$inf <= vero_p5 & copertura_dat$sup >= vero_p5
+n_mancati <- sum(!copertura_dat$contiene)
+
+f1 <- function(v) formatC(v, format = "f", digits = 1)
+f2 <- function(v) formatC(v, format = "f", digits = 2)
+```
+
+Vediamo due esempi con un campione normativo simulato di `r n_ic` persone. I punteggi sono già corretti per le variabili demografiche (e hanno quindi valori decimali) e, come nell'esempio precedente, mostrano un effetto soffitto. Calcoliamo con il metodo binomiale l'intervallo di confidenza al 95% per il 5° percentile e per il 50° percentile, cioè la mediana (@fig-ic-percentili).
+
+Il 5° percentile stimato nel campione è `r f2(ic5$stima)` e il suo intervallo di confidenza va da `r f2(ic5$inf)` a `r f2(ic5$sup)`, un'ampiezza di `r f2(ic5$sup - ic5$inf)` punti. La mediana stimata è `r f2(ic50$stima)` e il suo intervallo va da `r f2(ic50$inf)` a `r f2(ic50$sup)`, un'ampiezza di `r f2(ic50$sup - ic50$inf)` punti. L'intervallo intorno al 5° percentile è più ampio, anche se riguarda una percentuale molto più piccola della popolazione: nella coda della distribuzione ci sono poche osservazioni, distanti tra loro, e la stima dipende da pochissimi punteggi. È proprio la zona in cui, in clinica, si collocano le soglie.
+
+```{r}
+#| label: fig-ic-percentili
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-cap: "Campione normativo simulato di 120 persone, con effetto soffitto (istogramma). Le linee verticali indicano il 5° percentile e la mediana stimati nel campione; le bande colorate i rispettivi intervalli di confidenza al 95%, calcolati con il metodo binomiale. L'intervallo intorno al 5° percentile è più ampio, perché nella coda della distribuzione ci sono poche osservazioni."
+#| fig-width: 8
+#| fig-height: 4.5
+#| fig-dpi: 200
+#| out-width: "85%"
+
+library(ggplot2)
+
+bande <- data.frame(
+  quale = c("5° percentile", "mediana"),
+  inf = c(ic5$inf, ic50$inf),
+  sup = c(ic5$sup, ic50$sup),
+  stima = c(ic5$stima, ic50$stima)
+)
+
+ggplot(data.frame(punteggio = punteggi_ic), aes(x = punteggio)) +
+  geom_rect(data = bande, aes(xmin = inf, xmax = sup, ymin = -Inf, ymax = Inf, fill = quale),
+            inherit.aes = FALSE, alpha = 0.3) +
+  geom_histogram(binwidth = 1, boundary = 0, fill = "grey80", colour = "grey45") +
+  geom_vline(data = bande, aes(xintercept = stima, colour = quale), linewidth = 0.9) +
+  geom_text(data = bande, aes(x = stima, y = Inf, colour = quale,
+                              label = paste0(quale, "\nIC 95%: ", f1(inf), " - ", f1(sup))),
+            vjust = 1.3, hjust = 1.05, size = 3.2, fontface = "italic", lineheight = 0.9) +
+  scale_fill_manual(values = c(`5° percentile` = "steelblue", mediana = "grey40"), guide = "none") +
+  scale_colour_manual(values = c(`5° percentile` = "steelblue", mediana = "grey20"), guide = "none") +
+  scale_x_continuous(breaks = seq(0, 30, 5)) +
+  coord_cartesian(xlim = c(8, 30.5)) +
+  labs(x = "Punteggio (corretto)", y = "Numero di persone") +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank())
+```
+
+L'intervallo di confidenza è uno dei concetti apparentemente più semplici, ma in realtà più controintuitivi della statistica di base. Esso è un intervallo che esprime la precisione di una stima ed è associato ad una percentuale (in genere il 95%). Il problema è che l'intuito ci suggerisce che l'intervallo esprime la probabilità che il parametro vero sia contenuto all'interno dell'intervallo[^ic-credibili]. In realtà ciò che indica un intervallo di confidneza al 95% è che il 95% degli intervalli costruiti in questa maniera, conterranno il parametro vero, cioè quello della popolazione.
+
+[^ic-credibili]: Questa interpretazione intuitiva (il 95% di probabilità che il valore della popolazione si trovi nell'intervallo) è invece corretta per gli _intervalli di credibilità_ della statistica bayesiana, in cui il parametro della popolazione è trattato come una variabile con una propria distribuzione di probabilità. Crawford e colleghi propongono questo approccio anche per i ranghi percentili `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}.
+
+Questo può essere compreso con un esempio. Supponiamo di essere interessati all'intervallo di confidenza intorno al 5° percentile di un campione di 120 partecipanti (lo stesso dell'esempio precedente). Esso (si veda formula sopra), si può calcolare come segue. Con il metodo binomiale abbiamo $N = 120$ e $p = 0.05$. Il 5° percentile stimato corrisponde circa alla `r ic5$k`ª osservazione ordinata ($0.05 \times 120 = 6$), cioè `r f2(ic5$stima)`. Il quantile 0.025 della distribuzione $\text{Bin}(120,\; 0.05)$ è `r ic5$r` e il quantile 0.975 è `r ic5$s - 1`: quindi $r = `r ic5$r`$ e $s = `r ic5$s - 1` + 1 = `r ic5$s`$, e l'intervallo va dalla `r ic5$r`ª alla `r ic5$s`ª osservazione ordinata del campione, cioè da `r f2(ic5$inf)` a `r f2(ic5$sup)`. Poiché la distribuzione binomiale è discreta, la copertura effettiva di questo intervallo è del `r f1(100 * ic5$copertura)`% e non esattamente del 95%: il metodo garantisce una copertura _almeno_ pari a quella dichiarata. Quello che indica questo _non è che che c'è il 95% di probabilità che il percentile a livello di popolazione sia nell'intervallo_. Ma che se estraessimo ulteriori campioni con lo stesso metodo e lo facessimo infinite volte, il 95% delle volte gli intervalli conterrebbero il vero percentile. Infatti il campione in questione, in questo caso rappresentato da una linea grigia più scura (@fig-ic-copertura), non contiene il vero valore del 5° percentile a livello della popolazione (che in questo caso conosciamo, perché i dati sono simulati, ed è `r f2(vero_p5)`), ma la maggior parte (in teoria, immaginando infiniti campionamenti, il 95%) degli intervalli, lo contiene. Nella figura, su 50 campioni, gli intervalli che non contengono il valore vero sono `r n_mancati`: in un numero finito di campioni la proporzione osservata è vicina, ma non necessariamente uguale, a quella teorica.
+
+:::{.callout-note}
+## Come leggere un intervallo di confidenza al $(1-\alpha) \times 100\%$
+Il livello di confidenza si indica in generale come $(1-\alpha) \times 100\%$: con $\alpha = 0.05$ si ottiene l'intervallo al 95%, con $\alpha = 0.10$ quello al 90% e con $\alpha = 0.01$ quello al 99%.
+
+- **Lettura corretta**: se ripetessimo infinite volte il campionamento e calcolassimo ogni volta l'intervallo con lo stesso metodo, il $(1-\alpha) \times 100\%$ degli intervalli conterrebbe il valore vero della popolazione. La "confidenza" è una proprietà del _metodo_, non del singolo intervallo.
+- **Lettura errata**: "c'è una probabilità del $(1-\alpha) \times 100\%$ che il valore vero si trovi in _questo_ intervallo". Una volta calcolato, un intervallo contiene il valore vero oppure no.
+- **Livello e ampiezza**: a parità di dati, un livello di confidenza più alto (ad esempio il 99%) produce un intervallo più ampio; a parità di livello, un campione più numeroso produce un intervallo più stretto.
+:::
+
+```{r}
+#| label: fig-ic-copertura
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-cap: "Intervalli di confidenza al 95% per il 5° percentile, calcolati su 50 campioni di 120 persone estratti dalla stessa popolazione simulata. La linea verticale tratteggiata indica il vero 5° percentile della popolazione. Gli intervalli in blu non lo contengono. Il campione dell'esempio nel testo (in alto, grigio scuro) è uno di questi."
+#| fig-width: 8
+#| fig-height: 6
+#| fig-dpi: 200
+#| out-width: "85%"
+
+library(ggplot2)
+
+copertura_dat$tipo <- ifelse(copertura_dat$esempio, "esempio",
+                             ifelse(copertura_dat$contiene, "contiene", "non contiene"))
+
+ggplot(copertura_dat, aes(y = rev(campione), yend = rev(campione), x = inf, xend = sup, colour = tipo)) +
+  geom_segment(aes(linewidth = esempio)) +
+  geom_vline(xintercept = vero_p5, linetype = "dashed", colour = "black", linewidth = 0.7) +
+  annotate("text", x = vero_p5, y = 52.5, hjust = -0.05, size = 3.3, fontface = "italic",
+           label = paste0("vero 5° percentile della popolazione (", f1(vero_p5), ")")) +
+  annotate("text", x = ic5$inf, y = 51.3, hjust = 0, size = 3.1, fontface = "italic", colour = "grey15",
+           label = "campione dell'esempio") +
+  scale_colour_manual(values = c(contiene = "grey70", `non contiene` = "steelblue", esempio = "grey15"),
+                      guide = "none") +
+  scale_linewidth_manual(values = c(`FALSE` = 0.8, `TRUE` = 1.6), guide = "none") +
+  scale_y_continuous(limits = c(0.5, 53.5), breaks = NULL) +
+  labs(x = "Punteggio (corretto)", y = "Campioni") +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank())
+```
+
+Sebbene avere gli intervalli di confidenza aiuta a capire l'incertezza della stima, presi in sé non aiutano a decidere quale sia la soglia più corretta da considerare. Avere una zona di incertezza (come quella rappresentata nella @fig-ic-percentili) sposta il problema della soglia arbitraria, ma non lo risolve. Quale dovremmo utilizzare? Il 5° percentile o il limite inferiore dell'intervallo?
+Alcuni metodi statistici `(\cite{capitani1997composite,capitani2017outer})`{=latex}`(Capitani & Laiacona, 1997, 2017)`{=html} suggeriscono di utilizzare il limite inferiore di un intervallo di confidenza[^tolleranza]: in questo caso significa esattamente che, con il 95% di confidenza, al massimo il 5% della popolazione ottiene un punteggio uguale o inferiore, ma rimane pur sempre una soglia arbitraria.
+
+[^tolleranza]: Più precisamente si tratta di un _limite di tolleranza_ non parametrico `(\cite{wilks1941determination,capitani2017outer})`{=latex}`(Wilks, 1941; Capitani & Laiacona, 2017)`{=html}. Il _limite di tolleranza esterno_ è il punteggio più alto del campione per cui si può affermare, con un rischio di errore inferiore al 5%, che non più del 5% della popolazione ottiene un punteggio uguale o inferiore: equivale al limite inferiore di un intervallo di confidenza _unilaterale_ al 95% per il 5° percentile della popolazione. Il _limite di tolleranza interno_ è il suo analogo superiore: il punteggio più basso per cui si può affermare, con lo stesso rischio, che almeno il 5% della popolazione ottiene un punteggio inferiore. Ad esempio, con un campione di 200 persone il limite esterno corrisponde alla 5ª osservazione ordinata e quello interno alla 16ª; con 120 persone, alla 2ª e all'11ª. Questi limiti sono alla base del metodo dei Punteggi Equivalenti (si veda [I Punteggi Equivalenti](#metodo-punteggi-equivalenti)).
+
 <!-- come metodo per considerare incertezza -->
 #### Percentili o probabilità?
 <!-- diversi principi, che tendono a convergere -->
+<!-- SCHEMA PROPOSTO (bozza da scrivere): Percentili o probabilità?
+- Idea: invece di trasformare il punteggio in un percentile e confrontarlo con una soglia, si confronta il caso singolo con il campione di controllo tramite un test statistico. Il test t modificato di Crawford & Howell (crawford1998comparing) usa direttamente media, DS e N del campione normativo, e quindi tiene conto della numerosità (rimandare a Limiti dei punteggi z, #limiti-punteggi-z, e a "t-test di Crawford").
+- Il p-value come probabilità: il p unilaterale del test è anche una stima della proporzione della popolazione di controllo che otterrebbe un punteggio più basso, cioè una stima di quanto il punteggio è "anomalo" (crawford2002investigation: Crawford & Garthwaite, 2002, Neuropsychologia 40:1196-1208, che forniscono anche intervalli di confidenza su questa stima).
+- Caveat interpretativi: il p è una probabilità calcolata assumendo che la persona appartenga alla popolazione dei controlli, immaginando infinite ripetizioni del campionamento; non è la probabilità che la persona abbia un deficit. Assume inoltre la normalità (crawford2006testing).
+- Convergenza: percentile non parametrico, punto z, test di Crawford e intervalli di credibilità bayesiani rispondono a domande simili con assunzioni diverse, e tendono a convergere con campioni grandi e distribuzioni normali (crawford2009comparing: Crawford, Garthwaite & Howell, 2009, "On comparing a single case with a control sample: An alternative perspective", Neuropsychologia 47:2690-2695).
+-->
 
 ### Altri metodi statistici per i dati normativi
 
 #### t-test di Crawford
 
-### Dati normativi e rappresentatività
+### Dati normativi e rappresentatività {#dati-normativi-rappresentativita}
+
+### Divisione in fasce
 
 ## Metodi di regressione per i dati normativi
 
@@ -1181,7 +1629,7 @@ Di seguito, nella seconda parte di questo capitolo saranno trattati i metodi sta
 
 ### Z-scores su residui di un modello
 
-### I Punteggi Equivalenti
+### I Punteggi Equivalenti {#metodo-punteggi-equivalenti}
 
 ### Il metodo di Crawford & Garthwaite (2006)
 
@@ -1237,6 +1685,8 @@ Anche se a livello puramente speculativo, si può pensare che usare la parola ti
 ### Focus: meglio un campione numeroso o un campione simile a chi vogliamo valutare?
 La risposta è meglio un campione numeroso _e_ simile a chi vogliamo valutare. Ma tra i due, meglio piccolo, ma con metodi adatti (es. Crawford) e considerando che si ha possibilmente bassa sensibilità. 
 
+### Errori comuni: interpretare dati di un campione, come dati di una popolazione.
+
 ### Errori comuni: utilizzare i punti-z indiscriminatamente
 <!-- 
 ### Errori comuni: utilizzo generico della performance (sotto cut-off) 
@@ -1259,6 +1709,6 @@ NOTA GIORGIO: Valutare se inserire. highlights con figure che mostrano come in u
 
 
 
-### Focus: selezionare i partecipanti per i dati normativi
+### Focus: selezionare i partecipanti per i dati normativi {#focus-selezione-partecipanti}
 <!-- inserire casi diversi di selezione e su come, mettere criteri stringenti non fanno altro che alzare le soglie e quindi rendere più "sensibili" i test. Cita anche Robust norming (prendi citazione da Weintraub 2025 (già in cartella references))
  -->
