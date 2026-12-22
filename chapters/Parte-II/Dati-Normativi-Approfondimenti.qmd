@@ -1,0 +1,232 @@
+# Approfondimenti: dati normativi {.unnumbered #approfondimenti-dati-normativi}
+
+<!-- Bozza. Struttura prevista per i paragrafi della Parte II (si veda Diario di Sviluppo/APPROFONDIMENTI-TECNICI/Struttura-base.md): intuizioni (con codice R e simulazioni), aspetti formali, esempio completo. -->
+
+Questo capitolo approfondisce alcuni aspetti tecnici dei metodi statistici per i dati normativi introdotti nel [Capitolo 3](../Dati-Normativi.qmd#percentili-non-parametrici). Il capitolo è ancora in fase di stesura.
+
+```{r}
+#| label: setup-approfondimenti-dati-normativi
+#| include: false
+
+f1 <- function(v) formatC(v, format = "f", digits = 1)
+f2 <- function(v) formatC(v, format = "f", digits = 2)
+```
+
+## Definizioni di rango percentile {#def-rango-percentile}
+
+Nel Capitolo 3 il rango percentile di un punteggio è definito come la percentuale di persone del campione normativo con un punteggio uguale o inferiore. Questa è solo una delle definizioni possibili. Il punteggio stesso va incluso nel conteggio oppure no? In letteratura e nei software coesistono tre definizioni di rango percentile `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}:
+
+- **A**: la percentuale di persone del campione con un punteggio _inferiore_ a quello considerato (il punteggio stesso è escluso);
+- **B**: la percentuale di persone con un punteggio _uguale o inferiore_ (il punteggio stesso è incluso; è la definizione usata nel Capitolo 3);
+- **C**: la percentuale di persone con un punteggio inferiore, più _metà_ di quelle che ottengono esattamente lo stesso punteggio:
+
+$$\text{rango percentile} = \frac{m + 0.5k}{N} \times 100$$
+
+dove $m$ è il numero di persone del campione normativo con un punteggio inferiore, $k$ il numero di persone con lo stesso punteggio e $N$ la numerosità del campione.
+
+Crawford e colleghi raccomandano la definizione C. Se si assume che il punteggio osservato sia la versione "arrotondata" di un'abilità continua, tra le persone che ottengono lo stesso punteggio circa metà si collocherebbe sotto e metà sopra la persona da valutare `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}.
+
+Quando i punteggi sono tutti diversi tra loro, le tre definizioni danno risultati simili. Nell'esempio del Capitolo 3, con 10 punteggi tutti diversi (3, 7, 9, 12, 14, 15, 18, 21, 24, 27), il punteggio 12 ha rango percentile:
+
+- 30% con la definizione A ($\frac{3}{10} \times 100$);
+- 40% con la definizione B ($\frac{4}{10} \times 100$);
+- 35% con la definizione C ($\frac{3 + 0.5 \times 1}{10} \times 100$).
+
+Quando molte persone ottengono lo stesso punteggio (i _ties_), le differenze possono diventare clinicamente rilevanti. Nell'esempio dei ties del Capitolo 3 (100 persone, 8 delle quali ottengono il punteggio minimo, 0), il rango percentile di 0 è:
+
+- 0% con la definizione A (nessuno ottiene meno di 0);
+- 8% con la definizione B ($\frac{8}{100} \times 100$);
+- 4% con la definizione C ($\frac{0 + 0.5 \times 8}{100} \times 100$).
+
+Lo stesso punteggio risulterebbe quindi sotto la soglia del 5% con le definizioni A e C, ma sopra con la definizione B.
+
+Anche il calcolo inverso (quale punteggio corrisponde a un certo percentile) può essere fatto in modi diversi. Hyndman e Fan descrivono nove diversi metodi implementati nei software statistici, che possono restituire valori leggermente diversi per lo stesso percentile, soprattutto con campioni piccoli `(\cite{hyndman1996sample})`{=latex}`(Hyndman & Fan, 1996)`{=html}. In `R`, ad esempio, la funzione `quantile()` permette di scegliere il metodo con l'argomento `type`.
+
+<!-- TODO: esempio in R con quantile(..., type = 1:9) sullo stesso campione e confronto dei risultati. -->
+
+## Intervalli di confidenza per percentili e ranghi percentili {#ic-percentili-ranghi}
+
+Come discusso nel [Capitolo 3](../Dati-Normativi.qmd#intervalli-confidenza), l'incertezza dovuta al fatto che i dati normativi provengono da un campione può essere affrontata in due modi, e in entrambi i casi si costruisce un intervallo di confidenza:
+
+- intorno al **rango percentile** di un punteggio (una percentuale): in quale percentuale della popolazione si colloca il punteggio della persona da valutare?
+- intorno a un **percentile** (un punteggio): quale punteggio delimita, nella popolazione, una certa percentuale dei punteggi più bassi (ad esempio il 5%, cioè la soglia)?
+
+Le due prospettive sono due facce dello stesso problema. Il numero di persone del campione con un punteggio uguale o inferiore a un certo valore segue una distribuzione binomiale: l'intervallo intorno al rango percentile si ottiene stimando la proporzione di questa binomiale, mentre l'intervallo intorno al percentile si ottiene "invertendo" lo stesso ragionamento, cioè cercando le osservazioni del campione compatibili con una certa proporzione della popolazione.
+
+### Intervallo intorno al rango percentile {#ic-rango-percentile}
+
+Il rango percentile è una proporzione moltiplicata per 100 e si possono quindi usare i metodi per gli intervalli di confidenza delle proporzioni. Crawford e colleghi propongono di considerare come numero di "successi" $x = m + 0.5k$ (il numeratore della definizione C) su $N$ persone e di usare il metodo di Clopper-Pearson `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}. I limiti dell'intervallo di confidenza al 95% per la proporzione si ottengono dalla distribuzione Beta:
+
+$$\text{limite inferiore} = B_{0.025}(x,\; N - x + 1) \qquad \text{limite superiore} = B_{0.975}(x + 1,\; N - x)$$
+
+dove $B_q(a, b)$ indica il quantile $q$ di una distribuzione Beta con parametri $a$ e $b$ (in `R`, `qbeta(q, a, b)`). Moltiplicando i due limiti per 100 si ottiene l'intervallo per il rango percentile.
+
+```{r}
+#| label: calcoli-ic-crawford
+#| include: false
+
+N_cr <- 80
+m_cr <- 10
+k_cr <- 4
+x_cr <- m_cr + 0.5 * k_cr
+rango_cr <- 100 * x_cr / N_cr
+inf_cr <- 100 * qbeta(0.025, x_cr, N_cr - x_cr + 1)
+sup_cr <- 100 * qbeta(0.975, x_cr + 1, N_cr - x_cr)
+```
+
+Nell'esempio di Crawford e colleghi, un paziente ottiene un punteggio che, in un campione normativo di $N = `r N_cr`$ persone, è ottenuto anche da $k = `r k_cr`$ persone, mentre $m = `r m_cr`$ persone ottengono un punteggio inferiore. Quindi $x = `r m_cr` + 0.5 \times `r k_cr` = `r x_cr`$ e il rango percentile è $\frac{`r x_cr`}{`r N_cr`} \times 100 = `r rango_cr`$. L'intervallo di confidenza al 95% va da `r f2(inf_cr)` a `r f2(sup_cr)`.
+
+Il metodo appena descritto non tiene conto di tutta l'incertezza dovuta ai punteggi uguali. Per questo Crawford e colleghi propongono alcune varianti `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}:
+
+- **variante per i ties**: tra le $k$ persone con lo stesso punteggio, quelle che sul punteggio continuo sottostante si collocherebbero sotto il paziente possono essere da 0 a $k$, e le $k + 1$ possibilità sono considerate ugualmente probabili. Il limite inferiore si ottiene cercando la distribuzione binomiale $\text{Bin}(N, p)$ che ha come quantile 0.025 la media delle $k + 1$ probabilità che il numero di "successi" sia minore di $m, m + 1, \dots, m + k$; analogamente per il limite superiore. Nell'esempio l'intervallo diventa leggermente più ampio: da 7.39 a 25.48;
+- **variante mid-p**: il metodo di Clopper-Pearson è spesso considerato troppo conservativo; la variante mid-p usa metà della probabilità del risultato osservato invece della probabilità intera, e nell'esempio dà un intervallo da 7.79 a 24.86;
+- **versione bayesiana**: con una distribuzione a priori non informativa (la prior di Jeffreys, $\text{Beta}(0.5,\; 0.5)$) e in assenza di ties, la distribuzione a posteriori della proporzione è $\text{Beta}(0.5 + x,\; 0.5 + N - x)$, dove $x$ è il numero di persone con un punteggio inferiore. I suoi quantili 0.025 e 0.975 formano un _intervallo di credibilità_, che, a differenza dell'intervallo di confidenza, si può interpretare come l'intervallo che contiene il valore della popolazione con probabilità del 95%.
+
+<!-- TODO: dettagli formali delle varianti (Appendix A.1, A.2, A.4 di Crawford et al., 2009) e codice R. -->
+
+### Intervallo intorno al percentile {#ic-percentile}
+
+```{r}
+#| label: calcoli-ic-percentile-parte2
+#| include: false
+
+# Stesso campione simulato del Capitolo 3 (punteggi già corretti, effetto soffitto)
+a_ic <- 9
+b_ic <- 1.8
+n_ic <- 120
+set.seed(79)
+punteggi_ic <- 30 * rbeta(n_ic, a_ic, b_ic)
+ordinati_ic <- sort(punteggi_ic)
+
+# Metodo binomiale
+ic_binomiale <- function(ordinati, p, livello = 0.95) {
+  n <- length(ordinati)
+  alpha <- 1 - livello
+  r <- max(1, qbinom(alpha / 2, n, p))
+  s <- min(n, qbinom(1 - alpha / 2, n, p) + 1)
+  k <- max(1, ceiling(p * n))
+  list(p = p, k = k, r = r, s = s,
+       stima = ordinati[k], inf = ordinati[r], sup = ordinati[s],
+       copertura = pbinom(s - 1, n, p) - pbinom(r - 1, n, p))
+}
+
+# Metodo Beta (come in Facchin et al., 2026)
+ic_beta <- function(dati, p, livello = 0.95) {
+  n <- length(dati)
+  alpha <- 1 - livello
+  stima <- as.numeric(quantile(dati, probs = p, type = 5))
+  x <- sum(dati <= stima)
+  p_inf <- if (x == 0) 0 else qbeta(alpha / 2, x, n - x + 1)
+  p_sup <- if (x == n) 1 else qbeta(1 - alpha / 2, x + 1, n - x)
+  c(inf = as.numeric(quantile(dati, probs = p_inf, type = 5)),
+    sup = as.numeric(quantile(dati, probs = p_sup, type = 5)))
+}
+
+# Bootstrap (percentile bootstrap)
+ic_bootstrap <- function(dati, p, livello = 0.95, B = 5000, seed = 2026) {
+  set.seed(seed)
+  alpha <- 1 - livello
+  stime <- replicate(B, quantile(sample(dati, replace = TRUE), probs = p, type = 5))
+  c(inf = as.numeric(quantile(stime, alpha / 2)), sup = as.numeric(quantile(stime, 1 - alpha / 2)))
+}
+
+ic5 <- ic_binomiale(ordinati_ic, 0.05)
+ic50 <- ic_binomiale(ordinati_ic, 0.50)
+ic5_beta <- ic_beta(punteggi_ic, 0.05)
+ic5_boot <- ic_bootstrap(punteggi_ic, 0.05)
+```
+
+Facchin, Arcara e Priftis descrivono tre metodi per calcolare l'intervallo di confidenza intorno a un percentile `(\cite{facchin2026moving})`{=latex}`(Facchin et al., 2026)`{=html}. Tutti e tre sono non parametrici, cioè non richiedono assunzioni sulla forma della distribuzione dei punteggi.
+
+**Metodo binomiale.** Si ordinano gli $N$ punteggi del campione dal più basso al più alto, indicando con $x_{(i)}$ l'$i$-esimo punteggio in ordine crescente. Il numero di persone del campione con un punteggio inferiore al vero percentile $p$ della popolazione segue una distribuzione binomiale $\text{Bin}(N, p)$. I limiti dell'intervallo sono quindi due osservazioni del campione:
+
+$$\text{IC}_{95\%} = \left[x_{(r)},\; x_{(s)}\right] \qquad r = \text{Bin}^{-1}_{0.025}(N, p) \qquad s = \text{Bin}^{-1}_{0.975}(N, p) + 1$$
+
+dove $\text{Bin}^{-1}_q(N, p)$ è il quantile $q$ della distribuzione binomiale (in `R`, `qbinom(q, N, p)`).
+
+Riprendiamo il campione simulato di `r n_ic` persone del Capitolo 3. Per il 5° percentile abbiamo $N = `r n_ic`$ e $p = 0.05$. Il 5° percentile stimato corrisponde circa alla `r ic5$k`ª osservazione ordinata ($0.05 \times 120 = 6$), cioè `r f2(ic5$stima)`. Il quantile 0.025 della distribuzione $\text{Bin}(120,\; 0.05)$ è `r ic5$r` e il quantile 0.975 è `r ic5$s - 1`. Quindi $r = `r ic5$r`$ e $s = `r ic5$s - 1` + 1 = `r ic5$s`$: l'intervallo va dalla `r ic5$r`ª alla `r ic5$s`ª osservazione ordinata del campione, cioè da `r f2(ic5$inf)` a `r f2(ic5$sup)`.
+
+Poiché la distribuzione binomiale è discreta, la copertura effettiva di questo intervallo è del `r f1(100 * ic5$copertura)`% e non esattamente del 95%: il metodo garantisce una copertura _almeno_ pari a quella dichiarata. Questo metodo coincide con quello proposto da Wilks per i limiti di tolleranza non parametrici `(\cite{wilks1941determination})`{=latex}`(Wilks, 1941)`{=html}, su cui torneremo più avanti.
+
+**Metodo Beta.** Sfrutta il fatto che, qualunque sia la distribuzione dei punteggi, la proporzione della popolazione che si colloca al di sotto dell'$i$-esimo punteggio ordinato segue una distribuzione $\text{Beta}(i,\; N + 1 - i)$. Nel campione simulato, l'intervallo per il 5° percentile va da `r f2(ic5_beta["inf"])` a `r f2(ic5_beta["sup"])`.
+
+**Bootstrap.** Si estraggono dal campione normativo, con reinserimento, migliaia di nuovi campioni della stessa numerosità, si calcola il percentile in ciascuno e si usano il 2.5° e il 97.5° percentile della distribuzione così ottenuta come limiti dell'intervallo. Nel campione simulato (5000 ricampionamenti), l'intervallo per il 5° percentile va da `r f2(ic5_boot["inf"])` a `r f2(ic5_boot["sup"])`.
+
+### Confronto tra metodi e tra percentili {#ic-confronto-metodi}
+
+Nei dati normativi italiani del MoCA analizzati da Facchin e colleghi, i metodi binomiale e Beta hanno prodotto intervalli molto simili, mentre il bootstrap ha prodotto intervalli molto più stretti `(\cite{facchin2026moving})`{=latex}`(Facchin et al., 2026)`{=html}.
+
+| Metodo     | Limite inferiore            | Limite superiore            |
+|------------|-----------------------------|-----------------------------|
+| Binomiale  | `r f2(ic5$inf)`             | `r f2(ic5$sup)`             |
+| Beta       | `r f2(ic5_beta["inf"])`     | `r f2(ic5_beta["sup"])`     |
+| Bootstrap  | `r f2(ic5_boot["inf"])`     | `r f2(ic5_boot["sup"])`     |
+
+: Intervalli di confidenza al 95% per il 5° percentile nel campione simulato di 120 persone, calcolati con tre metodi. {#tbl-ic-metodi}
+
+<!-- TODO: commentare il confronto (@tbl-ic-metodi), in particolare perché il bootstrap tende a essere meno affidabile per percentili estremi con campioni piccoli (la distribuzione bootstrap di un percentile estremo è molto discreta). -->
+
+L'ampiezza dell'intervallo dipende anche da quale percentile si stima. Nel campione simulato (@fig-ic-5-mediana), l'intervallo intorno al 5° percentile va da `r f2(ic5$inf)` a `r f2(ic5$sup)` (ampiezza di `r f2(ic5$sup - ic5$inf)` punti), mentre quello intorno alla mediana va da `r f2(ic50$inf)` a `r f2(ic50$sup)` (ampiezza di `r f2(ic50$sup - ic50$inf)` punti). L'intervallo intorno al 5° percentile è più ampio, anche se riguarda una percentuale molto più piccola della popolazione: nella coda della distribuzione ci sono poche osservazioni, distanti tra loro, e la stima dipende da pochissimi punteggi.
+
+```{r}
+#| label: fig-ic-5-mediana
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-cap: "Campione normativo simulato di 120 persone, con effetto soffitto (istogramma). Le linee verticali indicano il 5° percentile e la mediana stimati nel campione; le bande colorate i rispettivi intervalli di confidenza al 95%, calcolati con il metodo binomiale. L'intervallo intorno al 5° percentile è più ampio, perché nella coda della distribuzione ci sono poche osservazioni."
+#| fig-width: 8
+#| fig-height: 4.5
+#| fig-dpi: 200
+#| out-width: "85%"
+
+library(ggplot2)
+
+bande <- data.frame(
+  quale = c("5° percentile", "mediana"),
+  inf = c(ic5$inf, ic50$inf),
+  sup = c(ic5$sup, ic50$sup),
+  stima = c(ic5$stima, ic50$stima)
+)
+
+ggplot(data.frame(punteggio = punteggi_ic), aes(x = punteggio)) +
+  geom_rect(data = bande, aes(xmin = inf, xmax = sup, ymin = -Inf, ymax = Inf, fill = quale),
+            inherit.aes = FALSE, alpha = 0.3) +
+  geom_histogram(binwidth = 1, boundary = 0, fill = "grey80", colour = "grey45") +
+  geom_vline(data = bande, aes(xintercept = stima, colour = quale), linewidth = 0.9) +
+  geom_text(data = bande, aes(x = stima, y = Inf, colour = quale,
+                              label = paste0(quale, "\nIC 95%: ", f1(inf), " - ", f1(sup))),
+            vjust = 1.3, hjust = 1.05, size = 3.2, fontface = "italic", lineheight = 0.9) +
+  scale_fill_manual(values = c(`5° percentile` = "steelblue", mediana = "grey40"), guide = "none") +
+  scale_colour_manual(values = c(`5° percentile` = "steelblue", mediana = "grey20"), guide = "none") +
+  scale_x_continuous(breaks = seq(0, 30, 5)) +
+  coord_cartesian(xlim = c(8, 30.5)) +
+  labs(x = "Punteggio (corretto)", y = "Numero di persone") +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank())
+```
+
+### Intervalli di confidenza e limiti di tolleranza {#ic-limiti-tolleranza}
+
+```{r}
+#| label: calcoli-limiti-tolleranza
+#| include: false
+
+# Limiti di tolleranza non parametrici per il 5% inferiore, con rischio di errore < 5%
+limiti_tolleranza <- function(n, P = 0.05, conf = 0.95) {
+  r <- 1:n
+  esterno <- r[pbeta(P, r, n - r + 1) >= conf]          # osservazioni sotto cui c'è al più il 5%
+  interno <- r[pbeta(1 - P, n - r + 1, r) >= conf]      # osservazioni sotto cui c'è almeno il 5%
+  c(esterno = if (length(esterno)) max(esterno) else NA, interno = min(interno))
+}
+lt120 <- limiti_tolleranza(120)
+lt200 <- limiti_tolleranza(200)
+```
+
+Nel metodo dei Punteggi Equivalenti la soglia non è il 5° percentile stimato, ma un _limite di tolleranza_ non parametrico `(\cite{wilks1941determination,capitani2017outer})`{=latex}`(Wilks, 1941; Capitani & Laiacona, 2017)`{=html}.
+
+- Il **limite di tolleranza esterno** è il punteggio più alto del campione per cui si può affermare, con un rischio di errore inferiore al 5%, che non più del 5% della popolazione ottiene un punteggio uguale o inferiore. Equivale al limite inferiore di un intervallo di confidenza _unilaterale_ al 95% per il 5° percentile della popolazione.
+- Il **limite di tolleranza interno** è il suo analogo superiore: il punteggio più basso per cui si può affermare, con lo stesso rischio, che almeno il 5% della popolazione ottiene un punteggio inferiore.
+
+Il limite esterno $x_{(r)}$ è l'osservazione con $r$ più alto per cui $P\left(F(x_{(r)}) \le 0.05\right) \ge 0.95$; poiché $F(x_{(r)})$ segue una distribuzione $\text{Beta}(r,\; N - r + 1)$, la probabilità si calcola direttamente con la funzione di ripartizione della Beta (in `R`, `pbeta(0.05, r, N - r + 1)`). Con un campione di 200 persone il limite esterno corrisponde alla `r lt200["esterno"]`ª osservazione ordinata e quello interno alla `r lt200["interno"]`ª, come riportato da Capitani e Laiacona `(\cite{capitani2017outer})`{=latex}`(Capitani & Laiacona, 2017)`{=html}. Con le 120 persone del campione simulato, corrispondono rispettivamente alle osservazioni numero `r lt120["esterno"]` e `r lt120["interno"]`. Il limite esterno coincide quindi, in questo caso, con il limite inferiore dell'intervallo di confidenza bilaterale calcolato con il metodo binomiale (la `r ic5$r`ª osservazione).
+
+<!-- TODO: collegare con il paragrafo sui Punteggi Equivalenti del Capitolo 3 (metodo-punteggi-equivalenti) quando sarà scritto; aggiungere codice R (pacchetto cnp?) e sezione "aspetti formali". -->

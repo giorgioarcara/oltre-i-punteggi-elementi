@@ -36,6 +36,9 @@ book:
     - chapters/Dati-Normativi.qmd
     - chapters/Bibliografia.qmd
     - chapters/Temp.qmd
+    - part: "Parte II – Approfondimenti tecnici"
+      chapters:
+      - chapters/Parte-II/Dati-Normativi-Approfondimenti.qmd
     - part: "Appendici"
       chapters:
       - chapters/Appendici/note-redazione.qmd
