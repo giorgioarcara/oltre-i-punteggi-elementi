@@ -53,3 +53,10 @@ Rilasciata versione iniziale del libro che include
 ### v0.4.0 {.unnumbered .unlisted}
 - Aggiunti primi paragrafi capitolo 3
 
+### v0.4.1 {.unnumbered .unlisted}
+- ampliato il Capitolo 3 (Dati normativi): aggiunti i paragrafi sull'utilità pragmatica delle soglie, sulle inferenze a partire dal confronto con i dati normativi (inferire un deficit o un peggioramento) e un riassunto intermedio.
+- aggiunti al Capitolo 3 il Focus sul paradosso della similitudine, tre nuove figure (schema delle inferenze deficit/peggioramento; peggioramento che resta sopra soglia; prestazione sotto soglia senza peggioramento), nuove citazioni e footnote.
+- corretti typo ed errori in tutto il Capitolo 3.
+- aggiornata la Figura 1.5 nel Capitolo 1.
+- aggiunto pulsante di download verso le GitHub Releases.
+

@@ -151,7 +151,7 @@ Talvolta nella definizione di "sani" rientra anche la valutazione tramite un tes
 
 Spesso in un articolo, manuale, sono specificati esattamente i criteri di inclusione ed esclusione (come esempio di patologie che erano considerate per esclusione) che sono state utilizzate per definire chi erano i soggetti che abbiamo definito come sani.
 
-A titolo di esempio si riporta un elenco di criteri da <!-- CITAZIONE Da Por -->.
+A titolo di esempio si riporta un elenco di criteri da `\cite{priftis2025digit}`{=latex}`Priftis et al., 2025`{=html}.
 
 ::: {.small}
 1. Punteggio corretto ≥ 24 al Mini-Mental State Examination (MMSE; Folstein et al., 1975; Magni et al., 1996; Measso et al., 1993);
@@ -160,7 +160,7 @@ A titolo di esempio si riporta un elenco di criteri da <!-- CITAZIONE Da Por -->
 
 3. Assenza di una storia di disturbi psichiatrici o di abuso di sostanze, inclusi ansia, depressione e abuso di droghe o alcol;
 
-4. Capacità adeguata di comprendere le istruzioni del compito, verificata durante le prove preliminari (ad esempio, i partecipanti dovevano rispondere soltanto dopo la presentazione di tutti gli stimoli, incluso il secondo tono; si veda la sezione «Stimoli»);
+4. Capacità adeguata di comprendere le istruzioni del compito, verificata durante le prove preliminari [...];
 
 5. Capacità adeguata di percepire correttamente e ripetere tutte le sequenze uditive preliminari e gli esempi delle sequenze uditive sperimentali
 :::
@@ -1194,9 +1194,9 @@ Di seguito, nella seconda parte di questo capitolo saranno trattati i metodi sta
 - se sono equivalenti, puoi proprio anche citare approccio Multiverse, come possibile estensione concettuale. Rimandare a scelta
 -->
 
-## Nella pratica clinica: confondere peggioramento vs deficit.
+## Nella pratica clinica: quando i risultati ai test non riflettono le osservazioni cliniche.   
 In persone poco tipiche la corrispondenza tra deficit e peggioramento è meno ragionevole.
-<!-- (Aggiungere figure qui, sia per persona che peggiora, ma non va sotto soglia, che viceversa persona che è sotto soglia, ma non peggiora). Altro modo di formulare la cosa è dire che un peggioramento può o non può (se la persona non è tipica, essere un deficit) -->
+
 
 
 ## Nella pratica clinica: interpretare un risultato tra due fasce di età o scolarità.
