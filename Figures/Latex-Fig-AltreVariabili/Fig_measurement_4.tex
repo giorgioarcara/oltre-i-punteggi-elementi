@@ -15,15 +15,8 @@
     block2/.style={minimum width=2.5cm, minimum height=1.5cm, align=center} % block2: without border
 ]
 
-% Altre variabili block above A
-\node[block1, text width=4.6cm] (AV)
-    {\textbf{Altre variabili}\\
-     {\large (es.\ Ansia, Motivazione,\\
-     Fatica, altre funzioni\\
-     cognitive, etc.)}};
-
-% Main horizontal blocks (A anchored below AV)
-\node[block1, text width=3.8cm, below=2cm of AV] (A)
+% Main horizontal blocks
+\node[block1, text width=3.8cm] (A)
     {\textbf{Costrutto}\\ \textit{(Es. Memoria)}};
 
 \node[block1, text width=4.5cm, right of=A, xshift=2.5cm] (B)
@@ -31,6 +24,13 @@
 
 \node[block1, text width=3.8cm, right of=B, xshift=2.5cm] (C)
     {\textbf{Punteggio al test}};
+
+% Altre variabili block below Comportamento Osservabile (B)
+\node[block1, text width=4.6cm, below=1.5cm of B] (AV)
+    {\textbf{Altre variabili}\\
+     {\large (es.\ Ansia, Motivazione,\\
+     Fatica, altre funzioni\\
+     cognitive, etc.)}};
 
 % Draw double arrows between main blocks
 \draw[<->, thick] (A) -- (B);
@@ -40,7 +40,7 @@
 \draw[<->, dashed, thick, color=gray!70] (A) to[out=60, in=120] (C);
 
 % Arrow from Altre variabili to Comportamento Osservabile
-\draw[<->, thick] (AV.east) to[out=0, in=90] (B.north);
+\draw[<->, thick] (AV.north) -- (B.south);
 
 
 
