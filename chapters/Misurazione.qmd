@@ -384,7 +384,7 @@ La @fig-CTT-true-obs illustra questa dinamica con una simulazione: trenta sommin
 #| fig-width: 6
 #| fig-height: 4
 
-library(ONDAutils)
+library(cnp)
 
 set.seed(10)
 X <- simulate_obs(Ts = 10, n = 30, rel = 0.8, mu_true = 10, sd_true = 2,

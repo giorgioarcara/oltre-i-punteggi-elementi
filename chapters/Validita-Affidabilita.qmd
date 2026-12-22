@@ -462,7 +462,7 @@ Una bassa affidabilità test–retest indica quindi che il punteggio osservato p
 #| fig.height: 9
 #| out-width: "70%"
 
-library(ONDAutils)
+library(cnp)
 
 par(mfrow=c(2,1))
 set.seed(10)
