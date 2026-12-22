@@ -1070,7 +1070,76 @@ Stessa cosa con un ragionamento inverso: supponiamo la persona fosse nata preter
 
 [^correzione-causa]: Questo ragionamento potrebbe far pensare che, quando si indaga un possibile declino cognitivo dovuto a una malattia neurodegenerativa, sia sempre preferibile utilizzare norme che tengano conto del maggior numero possibile di variabili. Esiste però un rovescio della medaglia: variabili come età e scolarità non influenzano soltanto la prestazione attesa, ma possono essere esse stesse cause (o mediatori) del declino cognitivo. Correggere i punteggi per queste variabili rischia quindi di "correggere per la causa", rimuovendo proprio una parte del segnale che si vorrebbe identificare. Uno studio di simulazione sul MoCA nella popolazione italiana ha mostrato, ad esempio, che i punteggi grezzi discriminavano le persone con deterioramento cognitivo meglio dei punteggi corretti per età e scolarità `(\cite{wischmann2024consequences})`{=latex}`(Wischmann et al., 2024)`{=html}.
 
-<INSERIRE QUI FIGURA ADATTATA IN CUI NON C'E' PEGGIORAMENTO MA SI PARTE GIA' DA SOTTO SOGLIA>
+Questo scenario è illustrato nella @fig-sotto-soglia-senza-peggioramento.
+
+```{r}
+#| label: fig-sotto-soglia-senza-peggioramento
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-cap: "Andamento simulato del punteggio a un test per una persona che, già prima di un evento acuto (linea verticale), aveva una prestazione stabilmente al di sotto della soglia per il deficit (linea tratteggiata), ad esempio per difficoltà cognitive presenti sin dallo sviluppo. I punti vuoti indicano le valutazioni precedenti all'evento, che nella pratica clinica in genere non sono disponibili; i punti pieni le valutazioni successive. Dopo l'evento il punteggio è sotto soglia, ma non c'è alcun peggioramento: il confronto con dati normativi generici suggerirebbe un deficit, ma non permetterebbe di inferire che l'evento abbia causato un peggioramento."
+#| fig-width: 8
+#| fig-height: 4.5
+#| fig-dpi: 200
+#| out-width: "85%"
+
+library(ggplot2)
+
+set.seed(654)
+
+# --- Parametro per includere (o no) l'errore di misurazione nel grafico ---
+includi_errore_misura <- TRUE
+sd_errore <- 0.8
+
+aggiungi_errore_misura <- function(punteggio_vero, sd = sd_errore, includi = includi_errore_misura) {
+  if (includi) {
+    punteggio_vero + rnorm(length(punteggio_vero), mean = 0, sd = sd)
+  } else {
+    punteggio_vero
+  }
+}
+
+soglia <- 16
+media_norme <- 26
+n_pre  <- 3
+n_post <- 4
+tempi <- 0:(n_pre + n_post - 1)
+tempo_evento <- (n_pre - 1) + 0.5
+
+# Persona con prestazione già stabilmente sotto la soglia prima dell'evento
+# (es. difficoltà cognitive presenti sin dallo sviluppo), che non cambia dopo l'evento
+livello <- 12
+vero <- rep(livello, n_pre + n_post)
+
+etichette_fase <- c("Prima dell'evento (in genere non disponibile)", "Dopo l'evento")
+dat <- data.frame(
+  tempo = tempi,
+  punteggio = aggiungi_errore_misura(vero),
+  fase = factor(rep(etichette_fase, times = c(n_pre, n_post)), levels = etichette_fase)
+)
+
+ggplot(dat, aes(x = tempo, y = punteggio)) +
+  geom_hline(yintercept = media_norme, colour = "grey35", linewidth = 0.6) +
+  annotate("text", x = -0.3, y = media_norme, label = "media dei dati normativi", vjust = -0.7, hjust = 0,
+           colour = "grey35", fontface = "italic", size = 3.3) +
+  geom_hline(yintercept = soglia, linetype = "dashed", colour = "steelblue", linewidth = 0.8) +
+  annotate("text", x = -0.3, y = soglia, label = "soglia per deficit", vjust = -0.7, hjust = 0,
+           colour = "steelblue", fontface = "italic", size = 3.3) +
+  geom_vline(xintercept = tempo_evento, colour = "grey40", linewidth = 0.5) +
+  annotate("text", x = tempo_evento, y = Inf, label = "evento acuto", vjust = 1.5, hjust = -0.05,
+           colour = "grey40", fontface = "italic", size = 3.3) +
+  geom_line(colour = "grey30", linewidth = 0.7, linetype = "dashed") +
+  geom_point(aes(fill = fase), shape = 21, size = 3, colour = "black", stroke = 0.9) +
+  annotate("text", x = max(tempi) + 0.3, y = livello, label = "nessun\npeggioramento",
+           hjust = 0, colour = "black", fontface = "italic", size = 3.3, lineheight = 0.9) +
+  scale_fill_manual(name = NULL, values = c("white", "black")) +
+  scale_x_continuous(breaks = tempi) +
+  coord_cartesian(xlim = c(-0.3, max(tempi) + 1.9), ylim = c(5, 41)) +
+  labs(x = "Tempo (valutazioni)", y = "Punteggio al test") +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank(),
+        legend.position = "bottom")
+```
 
 Un aspetto delicato legato a questa distinzione è che spesso la valutazione potrebbe avere entrambi i due obiettivi (identificare un possibile deficit e un peggioramento), o e potrebbe non essere chiaro l'obiettivo. Avere però un obiettivo non chiaro può comportare limiti nello scegliere quali sono i dati normativi più appropriati per poter raggiungere le inferenze cliniche più corrette (questo aspetto è ripreso nel capitolo la scelta dei test, Capitolo 8<!-- aggiungere il link al capitolo "Scegliere i test neuropsicologici" quando sarà scritto -->). Una prima domanda da porci nell'utilizzo dei dati normativi dovrebbe essere dunque: Sto cercando di capire se c'è un "deficit" o se c'è un "peggioramento"?
 
