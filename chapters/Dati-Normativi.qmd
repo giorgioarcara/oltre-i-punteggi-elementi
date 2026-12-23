@@ -1323,7 +1323,7 @@ La differenza può sembrare piccola, ma può cambiare la classificazione di un p
 
 $$z = \frac{`r x_es` - `r f2(media_beta)`}{`r f2(ds_beta)`} = `r f2(z_es)`$$
 
-Se la distribuzione fosse normale, questo punteggio $z$ corrisponderebbe al `r f1(perc_normale_es)`° percentile, cioè sotto la soglia del 5%: la prestazione verrebbe classificata come deficitaria. Nel campione normativo, però, il `r f1(rango_es)`% delle persone sane ottiene un punteggio uguale o inferiore a `r x_es`: il rango percentile osservato è sopra il 5% e la stessa prestazione sarebbe classificata nella norma. Con distribuzioni asimmetriche, quindi, il punteggio $z$ può far apparire una prestazione più anomala (o meno anomala) di quanto sia realmente rispetto al campione normativo. Quando la distribuzione dei punteggi dei controlli non è normale, la percentuale reale di persone sane classificate come deficitarie può essere sensibilmente diversa dal 5% atteso `(\cite{crawford2006testing})`{=latex}`(Crawford et al., 2006)`{=html}.
+Se la distribuzione fosse normale, questo punteggio $z$ corrisponderebbe a un rango percentile di `r f1(perc_normale_es)`, cioè sotto la soglia del 5%: la prestazione verrebbe classificata come deficitaria. Nel campione normativo, però, il `r f1(rango_es)`% delle persone sane ottiene un punteggio uguale o inferiore a `r x_es`: il rango percentile osservato è sopra il 5% e la stessa prestazione sarebbe classificata nella norma. Con distribuzioni asimmetriche, quindi, il punteggio $z$ può far apparire una prestazione più anomala (o meno anomala) di quanto sia realmente rispetto al campione normativo. Quando la distribuzione dei punteggi dei controlli non è normale, la percentuale reale di persone sane classificate come deficitarie può essere sensibilmente diversa dal 5% atteso `(\cite{crawford2006testing})`{=latex}`(Crawford et al., 2006)`{=html}.
 
 ```{r}
 #| label: fig-z-distribuzione-asimmetrica
@@ -1377,7 +1377,7 @@ Consideriamo un campione normativo (volutamente molto piccolo) di 10 persone, co
 | Rango            | 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   | 9   | 10   |
 | Rango percentile | 10% | 20% | 30% | 40% | 50% | 60% | 70% | 80% | 90% | 100% |
 
-Ad esempio, il punteggio 12 ha rango 4: $\frac{4}{10} \times 100 = 40\%$, cioè il 40% del campione ottiene un punteggio uguale o inferiore a 12. Un paziente che ottenesse 12 si collocherebbe quindi al 40° percentile di questo campione.
+Ad esempio, il punteggio 12 ha rango 4: $\frac{4}{10} \times 100 = 40\%$, cioè il 40% del campione ottiene un punteggio uguale o inferiore a 12. Un paziente che ottenesse 12 avrebbe quindi un rango percentile di 40 in questo campione.
 
 Con soli 10 punteggi, ogni osservazione "vale" il 10% del campione: non è possibile distinguere ranghi percentili intermedi, ad esempio tra il 2% e il 9%.
 
@@ -1431,10 +1431,11 @@ Un intervallo di confidenza è un intervallo di valori plausibili per un paramet
 
 Nel caso dei dati normativi, il problema dell'incertezza può essere affrontato da due punti di vista, e in entrambi i casi si costruisce un intervallo di confidenza:
 
-- **l'incertezza della soglia**: quale punteggio delimita davvero il 5% più basso della popolazione? In questo caso l'intervallo si costruisce intorno al _percentile_ (un punteggio), ad esempio intorno al 5° percentile usato come cut-off;
-- **l'incertezza della posizione del paziente**: in quale percentuale della popolazione si colloca davvero il punteggio di questa persona? In questo caso l'intervallo si costruisce intorno al _rango percentile_ del suo punteggio (una percentuale). Ad esempio, un punteggio con rango percentile 15 in un campione normativo di 80 persone potrebbe collocarsi, nella popolazione, tra circa l'8° e il 25° percentile `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}.
+- **l'incertezza della soglia**: quale punteggio delimita davvero il 5% più basso della popolazione? In questo caso l'intervallo si costruisce intorno al _percentile_ (un punteggio), ad esempio intorno al 5° percentile usato come cut-off `(\cite{wilks1941determination,capitani2017outer,facchin2026moving})`{=latex}`(Wilks, 1941; Capitani & Laiacona, 2017; Facchin et al., 2026)`{=html};
+- **l'incertezza della posizione del paziente**: in quale percentuale della popolazione si colloca davvero il punteggio di questa persona? In questo caso l'intervallo si costruisce intorno al _rango percentile_ del suo punteggio (una percentuale). Ad esempio, un punteggio con rango percentile 15 in un campione normativo di 80 persone potrebbe avere, nella popolazione, un rango percentile compreso tra circa 8 e 25 `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}. In questo esempio il rango percentile è calcolato con la definizione raccomandata da Crawford e colleghi, che conta a metà le persone con lo stesso punteggio (si veda [Definizioni di rango percentile](Parte-II/Dati-Normativi-Approfondimenti.qmd#def-rango-percentile)).
 
-Le due prospettive sono due facce dello stesso problema e si basano sugli stessi strumenti statistici `(\cite{crawford2009percentile,facchin2026moving})`{=latex}`(Crawford et al., 2009; Facchin et al., 2026)`{=html}. Formule e metodi di calcolo sono descritti nella _Parte II – Approfondimenti tecnici_ (si veda [Intervalli di confidenza per percentili e ranghi percentili](Parte-II/Dati-Normativi-Approfondimenti.qmd#ic-percentili-ranghi)). Di seguito ci concentriamo sulla prima prospettiva, perché riguarda direttamente le soglie.
+Le due prospettive rispondono a domande diverse, ma sono due facce dello stesso problema: si basano sulla stessa distribuzione e i risultati dell'una si possono tradurre in quelli dell'altra (si veda [Percentili e ranghi percentili: due facce della stessa medaglia](Parte-II/Dati-Normativi-Approfondimenti.qmd#ic-percentili-ranghi)). Formule e metodi di calcolo sono descritti nella _Parte II – Approfondimenti tecnici_ (si vedano [Intervallo di confidenza intorno al percentile](Parte-II/Dati-Normativi-Approfondimenti.qmd#ic-percentile) e [Intervallo di confidenza intorno al rango percentile](Parte-II/Dati-Normativi-Approfondimenti.qmd#ic-rango-percentile)). Di seguito ci concentriamo sulla prima prospettiva, perché riguarda direttamente le soglie.
+<!-- Quando il paragrafo in bozza in "Percentili o probabilità?" sarà pubblicato, aggiungere qui: "Torneremo sulla seconda prospettiva in [Percentili o probabilità?](#percentili-probabilita)." -->
 
 ```{r}
 #| label: calcoli-ic-percentili
@@ -1487,7 +1488,7 @@ f1 <- function(v) formatC(v, format = "f", digits = 1)
 f2 <- function(v) formatC(v, format = "f", digits = 2)
 ```
 
-Vediamo un esempio con un campione normativo simulato di `r n_ic` persone. I punteggi sono già corretti per le variabili demografiche (e hanno quindi valori decimali) e, come nell'esempio precedente, mostrano un effetto soffitto (@fig-ic-percentili). Il 5° percentile stimato nel campione è `r f2(ic5$stima)` e l'intervallo di confidenza al 95% va da `r f2(ic5$inf)` a `r f2(ic5$sup)`, cioè dalla `r ic5$r`ª alla `r ic5$s`ª osservazione più bassa del campione (calcolato con il metodo binomiale; si veda [Intervallo intorno al percentile](Parte-II/Dati-Normativi-Approfondimenti.qmd#ic-percentile)). In generale, gli intervalli sono più ampi nelle code della distribuzione, cioè proprio dove si collocano le soglie, perché lì ci sono poche osservazioni (si veda [Confronto tra metodi e tra percentili](Parte-II/Dati-Normativi-Approfondimenti.qmd#ic-confronto-metodi)).
+Vediamo un esempio con un campione normativo simulato di `r n_ic` persone. I punteggi sono già corretti per le variabili demografiche (e hanno quindi valori decimali) e, come nell'esempio precedente, mostrano un effetto soffitto (@fig-ic-percentili). Il 5° percentile stimato nel campione è `r f2(ic5$stima)` e l'intervallo di confidenza al 95% va da `r f2(ic5$inf)` a `r f2(ic5$sup)`, cioè dalla `r ic5$r`ª alla `r ic5$s`ª osservazione più bassa del campione (calcolato con il metodo binomiale; si veda [Metodo binomiale e bootstrap](Parte-II/Dati-Normativi-Approfondimenti.qmd#ic-percentile-metodi)). In generale, gli intervalli sono più ampi nelle code della distribuzione, cioè proprio dove si collocano le soglie, perché lì ci sono poche osservazioni (si veda [Confronto tra metodi e tra percentili](Parte-II/Dati-Normativi-Approfondimenti.qmd#ic-confronto-metodi)).
 
 ```{r}
 #| label: fig-ic-percentili
@@ -1606,8 +1607,11 @@ ggplot(data.frame(punteggio = punteggi_ic), aes(x = punteggio)) +
 ```
 
 <!-- come metodo per considerare incertezza -->
-#### Percentili o probabilità?
+#### Percentili o probabilità? {#percentili-probabilita}
 <!-- diversi principi, che tendono a convergere -->
+<!-- BOZZA (paragrafo da rivedere prima di renderlo visibile):
+Finora abbiamo usato i percentili per decidere se un punteggio si trova sopra o sotto una soglia. Un modo diverso di usare gli stessi dati normativi è chiedersi direttamente dove si collochi la persona da valutare rispetto alla popolazione, cioè quale sia il rango percentile del suo punteggio, e con quale incertezza. È la seconda prospettiva descritta in [Considerare l'incertezza di stima: Intervalli di confidenza](#intervalli-confidenza). Crawford e colleghi propongono di riportare, accanto al rango percentile, il suo intervallo di confidenza `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}. Nel loro esempio un punteggio con rango percentile 15, in un campione normativo di 80 persone, ha un intervallo di confidenza al 95% che va da circa 8 a circa 25: nella popolazione, la stessa prestazione potrebbe collocarsi in una posizione anche piuttosto diversa da quella stimata nel campione. Invece di una risposta "sì o no" rispetto alla soglia, si ottiene quindi una stima della posizione del paziente accompagnata dalla sua incertezza. I metodi di calcolo, inclusa una versione bayesiana, sono descritti nella _Parte II – Approfondimenti tecnici_ (si veda [Intervallo di confidenza intorno al rango percentile](Parte-II/Dati-Normativi-Approfondimenti.qmd#ic-rango-percentile)).
+-->
 <!-- SCHEMA PROPOSTO (bozza da scrivere): Percentili o probabilità?
 - Idea: invece di trasformare il punteggio in un percentile e confrontarlo con una soglia, si confronta il caso singolo con il campione di controllo tramite un test statistico. Il test t modificato di Crawford & Howell (crawford1998comparing) usa direttamente media, DS e N del campione normativo, e quindi tiene conto della numerosità (rimandare a Limiti dei punteggi z, #limiti-punteggi-z, e a "t-test di Crawford").
 - Il p-value come probabilità: il p unilaterale del test è anche una stima della proporzione della popolazione di controllo che otterrebbe un punteggio più basso, cioè una stima di quanto il punteggio è "anomalo" (crawford2002investigation: Crawford & Garthwaite, 2002, Neuropsychologia 40:1196-1208, che forniscono anche intervalli di confidenza su questa stima).
