@@ -393,7 +393,7 @@ $$\text{IC}_{95\%} = \left[x_{(y_{inf})},\; x_{(y_{sup}+1)}\right] \qquad y_{inf
 
 dove $\text{Bin}^{-1}_q(N, p)$ è il quantile $q$ della distribuzione binomiale (in `R`, `qbinom(q, N, p)`).
 
-Riprendiamo il campione simulato di `r n_ic` persone del Capitolo 3. Per il 5° percentile abbiamo $N = `r n_ic`$ e $p = 0.05$. Il 5° percentile stimato corrisponde circa alla `r ci5$pos`ª osservazione ordinata ($0.05 \times 120 = 6$), cioè `r f2(ci5$estimate)`. Il numero $Y$ di osservazioni sotto il vero 5° percentile è, al 95%, compreso tra $y_{inf} = `r ci5$y_inf`$ e $y_{sup} = `r ci5$y_sup`$. Con $Y = `r ci5$y_inf`$ il percentile si troverebbe tra la `r ci5$y_inf`ª e la `r ci5$y_inf + 1`ª osservazione; con $Y = `r ci5$y_sup`$ tra la `r ci5$y_sup`ª e la `r ci5$y_sup + 1`ª. L'intervallo va quindi dalla `r ci5$y_inf`ª alla `r ci5$y_sup + 1`ª osservazione ordinata, cioè da `r f2(ci5$lower)` a `r f2(ci5$upper)`.
+Riprendiamo il campione simulato di `r n_ic` persone del Capitolo 3. Per il 5° percentile abbiamo $N = `r n_ic`$ e $p = 0.05$. Il 5° percentile stimato è il punteggio più basso del campione con un rango percentile di almeno il 5% (definizione B, si veda [Definizioni di rango percentile](#def-rango-percentile)), cioè la `r ci5$pos`ª osservazione ordinata: `r f2(ci5$estimate)`. Qui usiamo la definizione B e non la C, che Crawford e colleghi raccomandano per il rango percentile del punteggio di un paziente (si veda [Intervallo di confidenza intorno al rango percentile](#ic-rango-percentile)). Le differenze tra le definizioni nascono soprattutto dai punteggi uguali; per la soglia, la definizione B restituisce un punteggio effettivamente osservato nel campione, coerente con il metodo binomiale descritto di seguito e con il Capitolo 3. Con punteggi corretti, senza punteggi uguali, le tre definizioni portano a stime che differiscono al più di una posizione nell'ordinamento, e l'intervallo di confidenza non cambia. Il numero $Y$ di osservazioni sotto il vero 5° percentile è, al 95%, compreso tra $y_{inf} = `r ci5$y_inf`$ e $y_{sup} = `r ci5$y_sup`$. Con $Y = `r ci5$y_inf`$ il percentile si troverebbe tra la `r ci5$y_inf`ª e la `r ci5$y_inf + 1`ª osservazione; con $Y = `r ci5$y_sup`$ tra la `r ci5$y_sup`ª e la `r ci5$y_sup + 1`ª. L'intervallo va quindi dalla `r ci5$y_inf`ª alla `r ci5$y_sup + 1`ª osservazione ordinata, cioè da `r f2(ci5$lower)` a `r f2(ci5$upper)`.
 
 Poiché la distribuzione binomiale è discreta, la probabilità che $Y$ sia compreso tra `r ci5$y_inf` e `r ci5$y_sup` (e quindi la copertura effettiva dell'intervallo) è del `r f1(100 * ci5$coverage)`% e non esattamente del 95%: il metodo garantisce una copertura _almeno_ pari a quella dichiarata. Questo metodo coincide con quello proposto da Wilks per i limiti di tolleranza non parametrici `(\cite{wilks1941determination})`{=latex}`(Wilks, 1941)`{=html}, su cui torneremo più avanti.
 
@@ -414,8 +414,15 @@ norm_dat <- 30 * rbeta(N, 9, 1.8)
 norm_sorted <- sort(norm_dat)
 p <- 0.05
 
-# Stima puntuale: circa la 6ª osservazione ordinata (0.05 * 120 = 6)
-norm_sorted[6]
+# Stima puntuale: il punteggio più basso del campione il cui rango percentile
+# (definizione B: proporzione di persone con punteggio uguale o inferiore)
+# raggiunge il 5%
+rank_B <- sapply(norm_sorted, function(s) sum(norm_dat <= s) / N)
+pos <- min(which(rank_B >= p))
+pos                  # posizione nell'ordinamento: 6ª osservazione
+norm_sorted[pos]     # 5° percentile stimato
+# Stesso risultato con quantile() e il metodo 1 di Hyndman e Fan (1996)
+quantile(norm_dat, probs = p, type = 1)
 
 # --- Metodo binomiale -------------------------------------------------
 # Y = numero di osservazioni sotto il vero 5° percentile, Y ~ Bin(N, p)
