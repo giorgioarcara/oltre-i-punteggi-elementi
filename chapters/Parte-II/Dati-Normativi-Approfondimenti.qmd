@@ -28,16 +28,19 @@ Alcuni calcoli usati negli esempi (il bootstrap e la media e la deviazione stand
 #| code-summary: "Mostra il codice delle funzioni di supporto"
 
 # Intervallo di confidenza per un percentile con il bootstrap
-ci_bootstrap <- function(scores, p, level = 0.95, B = 5000, seed = 2026) {
+# type: tipo di quantile (Hyndman e Fan, 1996); 1 = definizione B,
+# come la stima puntuale
+ci_bootstrap <- function(scores, p, level = 0.95, B = 5000, seed = 2026,
+                         type = 1) {
   set.seed(seed)
   alpha <- 1 - level
   # B nuovi campioni estratti con reinserimento dal campione normativo;
   # in ciascuno si stima il percentile
   boot_estimates <- replicate(B, quantile(sample(scores, replace = TRUE),
-                                          probs = p, type = 5))
+                                          probs = p, type = type))
   # i limiti sono i quantili alpha/2 e 1 - alpha/2 delle stime bootstrap
-  c(lower = as.numeric(quantile(boot_estimates, alpha / 2)),
-    upper = as.numeric(quantile(boot_estimates, 1 - alpha / 2)))
+  c(lower = as.numeric(quantile(boot_estimates, alpha / 2, type = type)),
+    upper = as.numeric(quantile(boot_estimates, 1 - alpha / 2, type = type)))
 }
 
 # Media e deviazione standard di una popolazione di punteggi
@@ -127,8 +130,8 @@ round(z_cutoff, 2)
 # Percentuale reale di persone del campione con punteggio uguale o inferiore
 mean(norm_dat <= z_cutoff) * 100
 
-# 5° percentile osservato (non parametrico)
-quantile(norm_dat, probs = 0.05)
+# 5° percentile osservato (non parametrico, definizione B)
+quantile(norm_dat, probs = 0.05, type = 1)
 
 # Una persona che ottiene 19
 new_subj <- 19
@@ -138,14 +141,147 @@ round(pnorm(z) * 100, 1)          # percentile "secondo la normale": sotto il 5%
 mean(norm_dat <= new_subj) * 100   # rango percentile osservato: sopra il 5%
 ```
 
-### Campione e popolazione: una simulazione {#sim-soglie-z}
+### Campione e popolazione: una popolazione normale {#sim-soglie-z-normale}
 
-Le soglie calcolate su un campione normativo sono _stime_ delle soglie della popolazione. Per vedere quanto possono essere lontane dal valore vero, possiamo simulare molti campioni normativi da una popolazione di cui conosciamo tutto. Usiamo la stessa popolazione asimmetrica degli esempi del Capitolo 3, i punteggi di un test da 0 a 30 con un effetto soffitto, e confrontiamo due soglie:
+Le soglie calcolate su un campione normativo sono _stime_ delle soglie della popolazione. Per vedere quanto possono essere lontane dal valore vero, possiamo simulare molti campioni normativi da una popolazione di cui conosciamo tutto. Partiamo dal caso più semplice: una popolazione in cui i punteggi seguono una distribuzione normale, con media 20 e deviazione standard 3. Confrontiamo due soglie:
 
 - la **soglia z**, cioè media $- 1.645$ deviazioni standard del campione;
 - il **5° percentile non parametrico** del campione.
 
 Ripetiamo la simulazione con tre numerosità del campione normativo: 20, 100 e 1000 persone.
+
+#### In R
+
+Il codice seguente definisce la popolazione e calcola i valori veri delle due soglie.
+
+```{r}
+#| label: codice-sim-popolazione-normale
+#| echo: true
+
+# --- 1. La popolazione ------------------------------------------------
+# Punteggi con distribuzione normale, media 20 e deviazione standard 3.
+# Poiché la popolazione è nota, possiamo calcolare i valori "veri".
+mu <- 20
+sigma <- 3
+
+# Vero 5° percentile della popolazione
+true_p5_normal <- qnorm(0.05, mean = mu, sd = sigma)
+
+# Soglia z "della popolazione": quella che otterremmo con un campione
+# infinito, cioè conoscendo esattamente media e deviazione standard
+z_cutoff_pop_normal <- mu - 1.645 * sigma
+
+# I due valori coincidono (a meno dell'arrotondamento di 1.645):
+# con una distribuzione normale, media - 1.645 DS È il 5° percentile
+round(c(true_p5 = true_p5_normal, z_cutoff_pop = z_cutoff_pop_normal), 2)
+```
+
+Prima di ripetere l'estrazione migliaia di volte, guardiamo com'è fatto un singolo campione estratto da questa popolazione (@fig-sim-campione-normale).
+
+```{r}
+#| label: fig-sim-campione-normale
+#| echo: true
+#| fig-cap: "Un campione normativo simulato di 1000 persone, estratto da una popolazione normale con media 20 e deviazione standard 3. La distribuzione è simmetrica. La linea continua indica il vero 5° percentile della popolazione, la linea tratteggiata la soglia z calcolata sulla popolazione: con una distribuzione normale le due linee coincidono."
+#| fig-width: 8
+#| fig-height: 4.5
+#| fig-dpi: 200
+#| out-width: "85%"
+
+# --- 2. Un singolo campione, per vedere la forma della distribuzione --
+set.seed(2028)
+example_dat_normal <- rnorm(1000, mean = mu, sd = sigma)
+
+par(mar = c(4.5, 4.5, 1, 1), cex.lab = 1.3, cex.axis = 1.2)
+hist(example_dat_normal, breaks = seq(10, 32, by = 0.5), col = "grey80", border = "grey50",
+     main = "", xlab = "Punteggio", ylab = "Numero di persone")
+abline(v = true_p5_normal, lwd = 2)                  # vero 5° percentile
+abline(v = z_cutoff_pop_normal, lwd = 2, lty = 2)    # soglia z della popolazione
+legend("topright", bty = "n", cex = 1.1, lty = c(1, 2), lwd = 2,
+       legend = c("vero 5° percentile", "soglia z (popolazione)"))
+```
+
+```{r}
+#| label: codice-sim-soglie-normale
+#| echo: true
+
+# --- 3. La simulazione ------------------------------------------------
+set.seed(2027)
+n_sim <- 2000                    # numero di campioni normativi simulati
+sample_sizes <- c(20, 100, 1000)
+
+# Lista che conterrà, per ogni numerosità, le soglie dei 2000 campioni
+cutoffs_normal <- list()
+
+for (n in sample_sizes) {
+  z_cutoff <- numeric(n_sim)
+  np_cutoff <- numeric(n_sim)
+  for (i in 1:n_sim) {
+    # estraiamo un campione normativo di n persone dalla popolazione
+    norm_dat <- rnorm(n, mean = mu, sd = sigma)
+    # soglia calcolata con i punti z
+    z_cutoff[i] <- mean(norm_dat) - 1.645 * sd(norm_dat)
+    # 5° percentile non parametrico (definizione B, type = 1, come nel resto del capitolo)
+    np_cutoff[i] <- quantile(norm_dat, probs = 0.05, type = 1)
+  }
+  cutoffs_normal[[as.character(n)]] <- data.frame(z = z_cutoff, np = np_cutoff)
+}
+
+# --- 4. Riassunto: media e deviazione standard delle soglie ----------
+summary_tab_normal <- t(sapply(cutoffs_normal, function(d) {
+  c(mean_z = mean(d$z), sd_z = sd(d$z),
+    mean_np = mean(d$np), sd_np = sd(d$np))
+}))
+round(summary_tab_normal, 2)
+```
+
+```{r}
+#| label: fig-sim-soglie-normale
+#| echo: true
+#| fig-cap: "Distribuzione delle soglie calcolate su 2000 campioni normativi simulati, per tre numerosità del campione (20, 100 e 1000 persone, dall'alto in basso), estratti da una popolazione normale (media 20, deviazione standard 3). In grigio il 5° percentile non parametrico, in blu la soglia calcolata con i punti z (media - 1.645 DS). La linea continua indica il vero 5° percentile della popolazione, la linea tratteggiata la soglia z calcolata sulla popolazione (le due linee coincidono)."
+#| fig-width: 8
+#| fig-height: 10
+#| fig-dpi: 200
+#| out-width: "85%"
+
+# --- 5. I tre istogrammi, uno sotto l'altro --------------------------
+# stesso asse x per tutti i pannelli; spazio in basso per la legenda (oma)
+par(mfrow = c(3, 1), mar = c(4.5, 5.5, 3, 1), oma = c(4, 0, 0, 0),
+    cex.main = 1.8, cex.lab = 1.6, cex.axis = 1.5)
+# stesse classi per tutti i pannelli, estese a tutte le soglie simulate
+all_cutoffs <- unlist(cutoffs_normal)
+hist_breaks <- seq(floor(min(all_cutoffs)), ceiling(max(all_cutoffs)), by = 0.25)
+col_grey <- adjustcolor("grey50", alpha.f = 0.5)
+col_blue <- adjustcolor("steelblue", alpha.f = 0.5)
+
+for (n in sample_sizes) {
+  d <- cutoffs_normal[[as.character(n)]]
+  hist(d$np, breaks = hist_breaks, col = col_grey, border = NA, freq = FALSE,
+       xlim = c(10, 20), ylim = c(0, 2.6),
+       main = paste("N =", n), xlab = "Soglia", ylab = "Densità")
+  hist(d$z, breaks = hist_breaks, col = col_blue, border = NA, freq = FALSE, add = TRUE)
+  abline(v = true_p5_normal, lwd = 2)                  # vero 5° percentile
+  abline(v = z_cutoff_pop_normal, lwd = 2, lty = 2)    # soglia z della popolazione
+}
+
+# Legenda unica, su due righe, sotto i tre pannelli
+par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
+plot.new()
+legend("bottom", ncol = 2, bty = "n", cex = 1.2,
+       fill = c(col_grey, col_blue, NA, NA), border = NA,
+       lty = c(NA, NA, 1, 2), lwd = c(NA, NA, 2, 2),
+       legend = c("5° percentile (non parametrico)", "soglia z",
+                  "vero 5° percentile", "soglia z (popolazione)"))
+```
+
+Con una popolazione normale la simulazione mostra tre aspetti (@fig-sim-soglie-normale):
+
+- **con campioni piccoli le soglie variano molto da campione a campione.** Con 20 persone la deviazione standard delle soglie è di `r f2(summary_tab_normal["20", "sd_z"])` punti per la soglia z e di `r f2(summary_tab_normal["20", "sd_np"])` punti per il 5° percentile: anche quando la distribuzione è normale, la soglia calcolata su _un_ campione piccolo può essere lontana da quella della popolazione;
+- **all'aumentare della numerosità entrambe le soglie si concentrano intorno al valore vero.** Con 1000 persone la soglia z è in media `r f2(summary_tab_normal["1000", "mean_z"])` e il 5° percentile non parametrico `r f2(summary_tab_normal["1000", "mean_np"])`, entrambi molto vicini al vero 5° percentile (`r f2(true_p5_normal)`): con una distribuzione normale, media $- 1.645$ deviazioni standard _è_ il 5° percentile. Con campioni piccoli il 5° percentile non parametrico tende invece a sottostimare il valore vero (in media `r f2(summary_tab_normal["20", "mean_np"])` con 20 persone): con 20 persone il 5% corrisponde a una sola osservazione, e la stima coincide con il punteggio più basso del campione;
+- **la soglia z è la stima meno variabile.** A ogni numerosità la sua deviazione standard è più piccola di quella del 5° percentile non parametrico, perché usa tutte le osservazioni del campione (attraverso media e deviazione standard) e non solo le poche che cadono nella coda. Quando la distribuzione è davvero normale, quindi, la soglia z è la scelta migliore.
+
+### Campione e popolazione: una popolazione con effetto soffitto {#sim-soglie-z}
+
+Ripetiamo ora la [stessa simulazione](#sim-soglie-z-normale) con la popolazione asimmetrica degli esempi del Capitolo 3: i punteggi di un test da 0 a 30 con un effetto soffitto. Confrontiamo di nuovo la soglia z e il 5° percentile non parametrico, con le stesse tre numerosità del campione normativo (20, 100 e 1000 persone).
 
 #### In R
 
@@ -174,7 +310,7 @@ z_cutoff_pop <- unname(pop["mean"] - 1.645 * pop["sd"])
 round(c(true_p5 = true_p5, z_cutoff_pop = z_cutoff_pop), 2)
 ```
 
-Prima di ripetere l'estrazione migliaia di volte, guardiamo com'è fatto un singolo campione estratto da questa popolazione (@fig-sim-campione).
+Anche in questo caso guardiamo prima com'è fatto un singolo campione estratto dalla popolazione (@fig-sim-campione).
 
 ```{r}
 #| label: fig-sim-campione
@@ -218,8 +354,8 @@ for (n in sample_sizes) {
     norm_dat <- 30 * rbeta(n, a, b)
     # soglia calcolata con i punti z
     z_cutoff[i] <- mean(norm_dat) - 1.645 * sd(norm_dat)
-    # 5° percentile non parametrico (quantile() usa il metodo predefinito, type = 7)
-    np_cutoff[i] <- quantile(norm_dat, probs = 0.05)
+    # 5° percentile non parametrico (definizione B, type = 1, come nel resto del capitolo)
+    np_cutoff[i] <- quantile(norm_dat, probs = 0.05, type = 1)
   }
   cutoffs[[as.character(n)]] <- data.frame(z = z_cutoff, np = np_cutoff)
 }
@@ -245,7 +381,9 @@ round(summary_tab, 2)
 # stesso asse x per tutti i pannelli; spazio in basso per la legenda (oma)
 par(mfrow = c(3, 1), mar = c(4.5, 5.5, 3, 1), oma = c(4, 0, 0, 0),
     cex.main = 1.8, cex.lab = 1.6, cex.axis = 1.5)
-hist_breaks <- seq(8, 26, by = 0.25)   # stesse classi per tutti i pannelli
+# stesse classi per tutti i pannelli, estese a tutte le soglie simulate
+all_cutoffs <- unlist(cutoffs)
+hist_breaks <- seq(floor(min(all_cutoffs)), ceiling(max(all_cutoffs)), by = 0.25)
 col_grey <- adjustcolor("grey50", alpha.f = 0.5)
 col_blue <- adjustcolor("steelblue", alpha.f = 0.5)
 
@@ -272,10 +410,8 @@ legend("bottom", ncol = 2, bty = "n", cex = 1.2,
 La simulazione mostra tre aspetti (@fig-sim-soglie):
 
 - **con campioni piccoli le soglie variano molto da campione a campione.** Con 20 persone la deviazione standard delle soglie è di `r f2(summary_tab["20", "sd_z"])` punti per la soglia z e di `r f2(summary_tab["20", "sd_np"])` punti per il 5° percentile: la soglia calcolata su _un_ campione può essere molto lontana da quella della popolazione. È la differenza tra campione e popolazione discussa nel [Capitolo 3](../Dati-Normativi.qmd#intervalli-confidenza);
-- **all'aumentare della numerosità entrambe le soglie si concentrano, ma intorno a valori diversi.** Con 1000 persone la soglia z si concentra intorno a `r f2(summary_tab["1000", "mean_z"])`, che è la soglia z calcolata sulla popolazione, e non intorno al vero 5° percentile (`r f2(true_p5)`). Un campione più grande rende la stima più _precisa_, ma non corregge l'errore dovuto alla forma della distribuzione: con una distribuzione asimmetrica, media $- 1.645$ deviazioni standard non è il 5° percentile, nemmeno nella popolazione;
+- **all'aumentare della numerosità entrambe le soglie si concentrano, ma intorno a valori diversi.** Con 1000 persone la soglia z si concentra intorno a `r f2(summary_tab["1000", "mean_z"])`, che è la soglia z calcolata sulla popolazione, e non intorno al vero 5° percentile (`r f2(true_p5)`). A differenza di quanto accade con la [popolazione normale](#sim-soglie-z-normale), un campione più grande rende la stima più _precisa_, ma non corregge l'errore dovuto alla forma della distribuzione: con una distribuzione asimmetrica, media $- 1.645$ deviazioni standard non è il 5° percentile, nemmeno nella popolazione;
 - **il 5° percentile non parametrico converge al valore vero** (in media `r f2(summary_tab["1000", "mean_np"])` con 1000 persone), ma con campioni piccoli è la stima più variabile, perché dipende da pochissime osservazioni nella coda della distribuzione.
-
-<!-- TODO: aggiungere la stessa simulazione con una popolazione normale, per mostrare che in quel caso le due soglie convergono allo stesso valore. -->
 
 ## Definizioni di rango percentile {#def-rango-percentile}
 
@@ -397,7 +533,139 @@ Riprendiamo il campione simulato di `r n_ic` persone del Capitolo 3. Per il 5° 
 
 Poiché la distribuzione binomiale è discreta, la probabilità che $Y$ sia compreso tra `r ci5$y_inf` e `r ci5$y_sup` (e quindi la copertura effettiva dell'intervallo) è del `r f1(100 * ci5$coverage)`% e non esattamente del 95%: il metodo garantisce una copertura _almeno_ pari a quella dichiarata. Questo metodo coincide con quello proposto da Wilks per i limiti di tolleranza non parametrici `(\cite{wilks1941determination})`{=latex}`(Wilks, 1941)`{=html}, su cui torneremo più avanti.
 
+La @fig-ic-binomiale mostra il ragionamento: i quantili della distribuzione binomiale di $Y$ diventano posizioni nel campione ordinato, e quindi punteggi.
+
+```{r}
+#| label: fig-ic-binomiale
+#| echo: true
+#| fig-cap: "Metodo binomiale per l'intervallo di confidenza al 95% intorno al 5° percentile, nel campione simulato di 120 persone. Le barre sono la distribuzione di $Y$, il numero di persone del campione con un punteggio inferiore al vero 5° percentile, $Y \\sim \\text{Bin}(120,\\; 0.05)$. Le barre blu (da $Y = 2$ a $Y = 11$) contengono il 96.7% della probabilità; le barre grigie sono le due code. Le etichette sotto le barre ai limiti indicano a quale osservazione ordinata corrisponde ciascun limite: $x_{(2)}$ e $x_{(12)}$. Nel riquadro, l'istogramma dei 120 punteggi con l'intervallo (banda blu) e il 5° percentile stimato (linea)."
+#| fig-width: 8
+#| fig-height: 5
+#| fig-dpi: 200
+#| out-width: "85%"
+
+# Campione normativo simulato di 120 persone (stesso campione del Capitolo 3)
+set.seed(79)
+N <- 120
+norm_dat <- 30 * rbeta(N, 9, 1.8)
+norm_sorted <- sort(norm_dat)
+p <- 0.05
+
+# Distribuzione di Y ~ Bin(N, p) e quantili 0.025 e 0.975
+y_inf <- qbinom(0.025, N, p)
+y_sup <- qbinom(0.975, N, p)
+y_vals <- 0:20
+prob_y <- dbinom(y_vals, N, p)
+in_ci <- y_vals >= y_inf & y_vals <= y_sup
+
+# Probabilità nelle due code e copertura effettiva
+tail_low <- pbinom(y_inf - 1, N, p)
+tail_high <- 1 - pbinom(y_sup, N, p)
+coverage <- 1 - tail_low - tail_high
+
+# Intervallo e stima puntuale nel campione (definizione B)
+ci_low <- norm_sorted[y_inf]
+ci_high <- norm_sorted[y_sup + 1]
+estimate <- quantile(norm_dat, probs = p, type = 1)
+
+# --- Pannello principale: la distribuzione di Y -----------------------
+par(mar = c(6, 4.5, 2, 1), cex = 1.1)
+bar_pos <- barplot(prob_y, names.arg = y_vals, space = 0.15,
+                   col = ifelse(in_ci, "steelblue", "grey75"), border = NA,
+                   xlim = c(0, 37), ylim = c(0, 0.2),
+                   xlab = "", ylab = "Probabilità",
+                   main = "")
+mtext("Y = persone con un punteggio inferiore al vero 5° percentile",
+      side = 1, line = 4.5, cex = 1.1)
+# osservazione ordinata corrispondente a ciascun limite
+lim_pos <- bar_pos[y_vals %in% c(y_inf, y_sup)]
+mtext(c(paste0("x(", y_inf, ")"), paste0("x(", y_sup + 1, ")")),
+      side = 1, at = lim_pos, line = 2.6, col = "steelblue", font = 2,
+      cex = 1.1)
+# probabilità nelle code e copertura
+text(mean(bar_pos[1:y_inf]), 0.03,
+     paste0(round(100 * tail_low, 1), "%"), col = "grey40")
+text(mean(bar_pos[y_vals > y_sup]), 0.03,
+     paste0(round(100 * tail_high, 1), "%"), col = "grey40")
+text(mean(lim_pos), 0.19, paste0(round(100 * coverage, 1), "%"),
+     col = "steelblue", font = 2)
+
+# --- Riquadro: i dati, con l'intervallo -------------------------------
+par(fig = c(0.58, 0.98, 0.28, 0.80), new = TRUE,
+    mar = c(3, 1, 1.5, 0.5), cex = 0.8)
+hist(norm_dat, breaks = seq(12, 30, by = 1), col = "grey85", border = "white",
+     main = "Campione normativo", xlab = "", ylab = "", yaxt = "n",
+     cex.main = 0.95, font.main = 1)
+usr <- par("usr")
+rect(ci_low, usr[3], ci_high, usr[4],
+     col = adjustcolor("steelblue", 0.35), border = NA)
+abline(v = estimate, col = "black", lwd = 2)
+box(col = "grey60")
+```
+
 **Bootstrap.** Si estraggono dal campione normativo, con reinserimento, migliaia di nuovi campioni della stessa numerosità, si calcola il percentile in ciascuno e si usano il 2.5° e il 97.5° percentile della distribuzione così ottenuta come limiti dell'intervallo (funzione `ci_bootstrap()`). Nel campione simulato (5000 ricampionamenti), l'intervallo per il 5° percentile va da `r f2(ci5_boot["lower"])` a `r f2(ci5_boot["upper"])`.
+
+
+La @fig-ic-bootstrap mostra la distribuzione delle stime bootstrap e come se ne ricavano i limiti.
+
+```{r}
+#| label: fig-ic-bootstrap
+#| echo: true
+#| fig-cap: "Bootstrap per l'intervallo di confidenza al 95% intorno al 5° percentile, nel campione simulato di 120 persone. L'istogramma mostra le 5000 stime del 5° percentile ottenute dai campioni bootstrap (estratti con reinserimento dal campione normativo). Le stime sotto il quantile 0.025 e sopra il quantile 0.975 (in grigio) sono le due code; i due quantili sono i limiti dell'intervallo. Poiché ogni stima è un punteggio del campione, le stime assumono pochi valori diversi. Nel riquadro, l'istogramma dei 120 punteggi con l'intervallo (banda blu) e il 5° percentile stimato (linea)."
+#| fig-width: 8
+#| fig-height: 5
+#| fig-dpi: 200
+#| out-width: "85%"
+
+# Campione normativo simulato di 120 persone (stesso campione del Capitolo 3)
+set.seed(79)
+N <- 120
+norm_dat <- 30 * rbeta(N, 9, 1.8)
+p <- 0.05
+
+# Stime bootstrap: stesso codice, stesso seme e stesso tipo di quantile
+# della funzione di supporto ci_bootstrap()
+set.seed(2026)
+boot_estimates <- replicate(5000, quantile(sample(norm_dat, replace = TRUE),
+                                           probs = p, type = 1))
+boot_ci <- quantile(boot_estimates, c(0.025, 0.975), type = 1)
+# controllo: stessi limiti di ci_bootstrap()
+all.equal(as.numeric(boot_ci), as.numeric(ci_bootstrap(norm_dat, p = p)))
+
+estimate <- quantile(norm_dat, probs = p, type = 1)
+
+# --- Pannello principale: la distribuzione delle stime bootstrap ------
+# ogni stima è un punteggio osservato: una barra per ciascun valore
+boot_tab <- table(boot_estimates)
+boot_vals <- as.numeric(names(boot_tab))
+boot_prop <- as.numeric(boot_tab) / length(boot_estimates)
+in_ci <- boot_vals >= boot_ci[1] & boot_vals <= boot_ci[2]
+
+par(mar = c(4.5, 4.5, 2, 1), cex = 1.1)
+plot(boot_vals, boot_prop, type = "h", lwd = 6, lend = 1,
+     col = ifelse(in_ci, "steelblue", "grey70"),
+     xlim = c(min(boot_vals) - 0.3, max(boot_vals) + 4.5),
+     ylim = c(0, max(boot_prop) * 1.25),
+     xlab = "5° percentile stimato nel campione bootstrap",
+     ylab = "Proporzione delle stime", bty = "l")
+abline(v = boot_ci, col = "steelblue", lty = 2, lwd = 1.5)
+text(boot_ci, max(boot_prop) * 1.2,
+     c(paste0("quantile 0.025\n", round(boot_ci[1], 2)),
+       paste0("quantile 0.975\n", round(boot_ci[2], 2))),
+     col = "steelblue", cex = 0.85, pos = c(2, 4))
+
+# --- Riquadro: i dati, con l'intervallo -------------------------------
+par(fig = c(0.58, 0.98, 0.28, 0.80), new = TRUE,
+    mar = c(3, 1, 1.5, 0.5), cex = 0.8)
+hist(norm_dat, breaks = seq(12, 30, by = 1), col = "grey85", border = "white",
+     main = "Campione normativo", xlab = "", ylab = "", yaxt = "n",
+     cex.main = 0.95, font.main = 1)
+usr <- par("usr")
+rect(boot_ci[1], usr[3], boot_ci[2], usr[4],
+     col = adjustcolor("steelblue", 0.35), border = NA)
+abline(v = estimate, col = "black", lwd = 2)
+box(col = "grey60")
+```
 
 #### In R
 
@@ -693,6 +961,8 @@ cred_mix_cr <- 100 * c(
 
 Nell'esempio di Crawford e colleghi, un paziente ottiene un punteggio che, in un campione normativo di $N = `r N_cr`$ persone, è ottenuto anche da $k = `r k_cr`$ persone, mentre $m = `r m_cr`$ persone ottengono un punteggio inferiore. Quindi $x = `r m_cr` + 0.5 \times `r k_cr` = `r x_cr`$ e il rango percentile è $\frac{`r x_cr`}{`r N_cr`} \times 100 = `r rank_cr`$. L'intervallo di confidenza al 95% va da `r f2(lower_cr)` a `r f2(upper_cr)`.
 
+<!-- TODO figura: come per il percentile (fig-ic-binomiale), mostrare come si ottengono i limiti di Clopper-Pearson (le due distribuzioni binomiali ai limiti, con le code del 2.5% evidenziate), con riquadro dei dati. -->
+
 #### In R
 
 Il codice seguente replica l'esempio di Crawford e colleghi.
@@ -731,6 +1001,8 @@ Crawford e colleghi propongono anche un'alternativa bayesiana `(\cite{crawford20
 $$\text{Beta}(0.5 + x,\; 0.5 + N - x)$$
 
 I suoi quantili 0.025 e 0.975 (in `R`, `qbeta()`) formano un _intervallo di credibilità_ al 95%. A differenza dell'intervallo di confidenza, l'intervallo di credibilità si può interpretare come l'intervallo che contiene la proporzione della popolazione con probabilità del 95% (si veda il [Capitolo 3](../Dati-Normativi.qmd#intervalli-confidenza)). Nell'esempio, l'intervallo per il rango percentile va da `r f2(cred_cr[1])` a `r f2(cred_cr[2])`, un po' più stretto di quello di Clopper-Pearson (da `r f2(lower_cr)` a `r f2(upper_cr)`).
+
+<!-- TODO figura: distribuzione a posteriori Beta(0.5 + x, 0.5 + N - x) con le code del 2.5% evidenziate e i quantili che danno i limiti; esempio ispirato a Crawford con dati simulati (stesso campione delle figure sul percentile), con riquadro dei dati. -->
 
 Anche i limiti di Clopper-Pearson si possono scrivere come quantili di una distribuzione Beta: il limite inferiore è il quantile 0.025 della $\text{Beta}(x,\; N - x + 1)$ e il limite superiore è il quantile 0.975 della $\text{Beta}(x + 1,\; N - x)$ `(\cite{lyles2020calibrated})`{=latex}`(Lyles et al., 2020)`{=html}. Scritti in questa forma, i due metodi sono facili da confrontare: per il limite inferiore Clopper-Pearson aggiunge ai dati un "insuccesso" e per il limite superiore un "successo", mentre l'intervallo di Jeffreys aggiunge mezzo "successo" e mezzo "insuccesso" per entrambi i limiti. Per questo l'intervallo di Jeffreys è più stretto: Clopper-Pearson garantisce una copertura almeno pari a quella dichiarata, a costo di intervalli più ampi, mentre l'intervallo di Jeffreys ha una copertura in media vicina a quella dichiarata `(\cite{lyles2020calibrated})`{=latex}`(Lyles et al., 2020)`{=html}.
 
