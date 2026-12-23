@@ -2,7 +2,12 @@
 
 <!-- Bozza. Struttura prevista per i paragrafi della Parte II (si veda Diario di Sviluppo/APPROFONDIMENTI-TECNICI/Struttura-base.md): intuizioni (con codice R e simulazioni), aspetti formali, esempio completo. -->
 
-Questo capitolo approfondisce alcuni aspetti tecnici dei metodi statistici per i dati normativi introdotti nel [Capitolo 3](../Dati-Normativi.qmd#percentili-non-parametrici). Il capitolo è ancora in fase di stesura. Gli esempi sono accompagnati da blocchi di codice `R` (funzioni di base, più tre [funzioni di supporto](#funzioni-supporto) definite all'inizio del capitolo) che replicano i risultati riportati nel testo.
+::: {.callout-warning}
+## Capitolo in bozza
+Questo capitolo è in bozza: contenuti, esempi e codice possono cambiare nelle prossime versioni.
+:::
+
+Questo capitolo approfondisce alcuni aspetti tecnici dei metodi statistici per i dati normativi introdotti nel [Capitolo 3](../Dati-Normativi.qmd#percentili-non-parametrici). Gli esempi sono accompagnati da blocchi di codice `R` (funzioni di base, più due [funzioni di supporto](#funzioni-supporto) definite all'inizio del capitolo) che replicano i risultati riportati nel testo.
 
 ```{r}
 #| label: setup-approfondimenti-dati-normativi
