@@ -1210,7 +1210,7 @@ $$z = \frac{30 - 40}{10} = \frac{-10}{10} = -1$$
 
 In punti grezzi la differenza dalla media è molto più grande nel Test B (10 punti contro 3) e si potrebbe essere tentati di considerare quella la prestazione peggiore. I punti $z$ mostrano invece il contrario: nel Test A la prestazione si colloca 1.5 deviazioni standard sotto la media, nel Test B una sola. Una volta riportati sulla stessa scala, i due punteggi diventano confrontabili.
 
-Uno dei motivi per cui la trasformazione in punti $z$ è molto popolare in neuropsicologia clinica è anche la facilità di trasformazione, sotto certe condizioni, di un punteggio $z$ in un percentile. Quello che però vedremo, in questo e ne prossimo paragrafo, è che spesso le condizioni che rendono possibile questo passaggio, non sono rispettate, rendendo inaccurata la loro traduzione in percentili, e quindi in soglie (il punteggio $z$ resta comunque una misura valida della distanza dalla media). Diversi test neuropsicologici usano la trasformazione in punteggi $z$ per fornire una classificazione dei pazienti. Ad esempio, i criteri neuropsicologici per il _Mild Cognitive Impairment_ proposti da Jak e colleghi considerano compromesso un dominio cognitivo quando almeno due punteggi dello stesso dominio si collocano oltre una deviazione standard sotto la media normativa, cioè con $z < -1$ `(\cite{jak2009quantification})`{=latex}`(Jak et al., 2009)`{=html}. In ambito italiano, i dati normativi aggiornati della _Brief Repeatable Battery of Neuropsychological Tests_ (BRB-N), molto usata nella sclerosi multipla, forniscono punteggi $z$ corretti per le principali variabili demografiche `(\cite{tedone2024brief})`{=latex}`(Tedone et al., 2024)`{=html}. Anche le scale Wechsler, come la WAIS-IV, esprimono i risultati in punteggi standardizzati riconducibili ai punti $z$ `(\cite{wechsler2008wais,orsini2013wais})`{=latex}`(Wechsler, 2008; Orsini & Pezzuti, 2013)`{=html}, come vedremo nel paragrafo [Altri punteggi standardizzati: punti T, QI e punteggi ponderati](#altri-punteggi-standardizzati).
+Uno dei motivi per cui la trasformazione in punti $z$ è molto popolare in neuropsicologia clinica è anche la facilità di trasformazione, sotto certe condizioni, di un punteggio $z$ in un percentile. Quello che però vedremo, in questo e ne prossimo paragrafo, è che spesso le condizioni che rendono possibile questo passaggio, non sono rispettate, rendendo inaccurata la loro traduzione in percentili, e quindi in soglie (il punteggio $z$ resta comunque una misura valida della distanza dalla media). Diversi test neuropsicologici usano la trasformazione in punteggi $z$ per fornire una classificazione dei pazienti. Ad esempio, i criteri neuropsicologici per il _Mild Cognitive Impairment_ proposti da Jak e colleghi considerano compromesso un dominio cognitivo quando almeno due punteggi dello stesso dominio si collocano oltre una deviazione standard sotto la media normativa, cioè con $z < -1$ `(\cite{jak2009quantification})`{=latex}`(Jak et al., 2009)`{=html}. In ambito italiano, le scale Wechsler, come la WAIS-IV, esprimono i risultati in punteggi standardizzati riconducibili ai punti $z$ `(\cite{wechsler2008wais,orsini2013wais})`{=latex}`(Wechsler, 2008; Orsini & Pezzuti, 2013)`{=html}, come vedremo nel paragrafo [Altri punteggi standardizzati: punti T, QI e punteggi ponderati](#altri-punteggi-standardizzati).
 
 Questo mappaggio tra $z$-score e percentili ci porta ad avere dei valori noti di possibile rilevanza. In particolare, se la distribuzione è normale, un punteggio $z$ pari a $-1.645$ corrisponde al 5° percentile (e $z = -2$ a circa il 2.3°). Questa corrispondenza è rappresentata nella @fig-z-percentili.
 
@@ -1270,7 +1270,9 @@ $$\text{punteggio} = \text{media della scala} + \text{DS della scala} \times z$$
 
 ad esempio $T = 50 + 10z$ e $QI = 100 + 15z$ `(\cite{slick2006psychometrics})`{=latex}`(Slick, cap. 1 in Spreen & Strauss, 2006)`{=html}. Un punteggio $z = -1.5$ corrisponde quindi a $T = 35$, a un punteggio standard di $77.5$ e a un punteggio ponderato di $5.5$.
 
-Va distinto però _come_ si arriva a questi punteggi. In alcuni casi sono semplici trasformazioni lineari dei punti $z$ calcolati con media e deviazione standard del campione: in questo caso ereditano esattamente le stesse proprietà e le stesse assunzioni dei punti $z$ (la forma della distribuzione non cambia e la corrispondenza con un percentile vale solo se la distribuzione è normale). In altri casi, come nelle scale Wechsler, si tratta di punteggi _normalizzati_: il punteggio grezzo viene prima trasformato nel suo rango percentile nel campione normativo e poi nel punteggio $z$ che, in una distribuzione normale, corrisponde a quel percentile. In questo modo la distribuzione dei punteggi standardizzati è resa approssimativamente normale per costruzione e la corrispondenza con i percentili è garantita, almeno entro i limiti del campione normativo `(\cite{wechsler2008wais})`{=latex}`(Wechsler, 2008)`{=html}. Prima di tradurre un punto T o un QI in un percentile è quindi utile sapere quale dei due procedimenti è stato usato.
+Va distinto però _come_ si arriva a questi punteggi. In alcuni casi sono semplici trasformazioni _lineari_[^lineare] dei punti $z$ calcolati con media e deviazione standard del campione: in questo caso ereditano esattamente le stesse proprietà e le stesse assunzioni dei punti $z$ (la forma della distribuzione non cambia e la corrispondenza con un percentile vale solo se la distribuzione è normale). In altri casi, come nelle scale Wechsler, si tratta di punteggi _normalizzati_: il punteggio grezzo viene prima trasformato nel suo rango percentile nel campione normativo e poi nel punteggio $z$ che, in una distribuzione normale, corrisponde a quel percentile. In questo modo la distribuzione dei punteggi standardizzati è resa approssimativamente normale per costruzione e la corrispondenza con i percentili è garantita, almeno entro i limiti del campione normativo `(\cite{wechsler2008wais})`{=latex}`(Wechsler, 2008)`{=html}. Prima di tradurre un punto T o un QI in un percentile è quindi utile sapere quale dei due procedimenti è stato usato.
+
+[^lineare]: una trasformazione lineare è una trasformazione la relazione tra punteggio originario $x$ e punteggio trasformato $y$ può essere definita tramite una formula $y = ax + q$. La trasformazione si chiama lineare perché, da un punto di vista geometrico, la relazione tra $x$ e $y$ è quello di una linea retta.
 
 ### Limiti dei punteggi z {#limiti-punteggi-z}
 La trasformazione di punteggi $z$ in percentili può essere utilizzata solo in certe specifiche condizioni e se certe assunzioni sono rispettate. Le assunzioni che permettono la trasformazione da punteggi $z$ a percentili sono le seguenti:
@@ -1427,7 +1429,7 @@ ggplot(dat_ties, aes(x = punteggio, y = frequenza, fill = evidenzia)) +
 #### Considerare l'incertezza di stima: Intervalli di confidenza {#intervalli-confidenza}
 Tutti i metodi proposti finora per calcolare le soglie hanno evidenziato un limite comune: forniscono percentili (e soglie) che si riferiscono al _campione_, ma non alla popolazione.
 In alcuni casi è possibile accompagnare la soglia con un'indicazione della sua incertezza e il metodo più comune è l' _intervallo di confidenza_.
-Un intervallo di confidenza è un intervallo di valori plausibili per un parametro della popolazione (ad esempio il 5° percentile nella popolazione), calcolato a partire dai dati del campione. È delimitato da un _limite inferiore_ e da un _limite superiore_ ed è associato a un _livello di confidenza_, in genere del 95% `(\cite{illowsky2023introductory})`{=latex}`(Illowsky & Dean, 2023)`{=html}.
+Un intervallo di confidenza è un intervallo di valori plausibili per un parametro della popolazione (ad esempio il 5° percentile nella popolazione), calcolato a partire dai dati del campione. È delimitato da un _limite inferiore_ e da un _limite superiore_ ed è associato a un _livello di confidenza_, in genere del 95% `(\cite{illowsky2023introductory})`{=latex}`(Illowsky & Dean, 2023)`{=html}. Tale numero è ottenuto a partire da un livello di errore ($\alpha$) ritenuto accettabile e di norma stabilito come $0.05$. Il livello di confirenza è  quindi calcolato $(1-\alpha) \times 100\%$, che nel caso normale è quindi $(1-0.05) \times 100 = 95$.
 
 Nel caso dei dati normativi, il problema dell'incertezza può essere affrontato da due punti di vista, e in entrambi i casi si costruisce un intervallo di confidenza:
 
@@ -1518,11 +1520,12 @@ ggplot(data.frame(punteggio = punteggi_ic), aes(x = punteggio)) +
   theme(panel.grid.minor = element_blank())
 ```
 
-L'intervallo di confidenza è uno dei concetti apparentemente più semplici, ma in realtà più controintuitivi della statistica di base. Esso è un intervallo che esprime la precisione di una stima ed è associato ad una percentuale (in genere il 95%). Il problema è che l'intuito ci suggerisce che l'intervallo esprime la probabilità che il parametro vero sia contenuto all'interno dell'intervallo[^ic-credibili]. In realtà ciò che indica un intervallo di confidneza al 95% è che il 95% degli intervalli costruiti in questa maniera, conterranno il parametro vero, cioè quello della popolazione.
+L'intervallo di confidenza è uno dei concetti apparentemente più semplici, ma in realtà più controintuitivi della statistica di base. Esso è un intervallo che esprime la precisione di una stima ed è associato ad una percentuale (in genere il 95%). Tale percentuale 
+Il problema è che l'intuito ci suggerisce che l'intervallo esprime la probabilità che il parametro vero sia contenuto all'interno dell'intervallo[^ic-credibili]. In realtà ciò che indica un intervallo di confidneza al 95% è che il 95% degli intervalli costruiti in questa maniera, conterranno il parametro vero, cioè quello della popolazione.
 
 [^ic-credibili]: Questa interpretazione intuitiva (il 95% di probabilità che il valore della popolazione si trovi nell'intervallo) è invece corretta per gli _intervalli di credibilità_ della statistica bayesiana, in cui il parametro della popolazione è trattato come una variabile con una propria distribuzione di probabilità. Crawford e colleghi propongono questo approccio anche per i ranghi percentili `(\cite{crawford2009percentile})`{=latex}`(Crawford et al., 2009)`{=html}.
 
-Questo può essere compreso con un esempio. Supponiamo di essere interessati all'intervallo di confidenza intorno al 5° percentile di un campione di 120 partecipanti, come nell'esempio appena visto, in cui l'intervallo va da `r f2(ic5$inf)` a `r f2(ic5$sup)`. Quello che indica questo _non è che che c'è il 95% di probabilità che il percentile a livello di popolazione sia nell'intervallo_. Ma che se estraessimo ulteriori campioni con lo stesso metodo e lo facessimo infinite volte, il 95% delle volte gli intervalli conterrebbero il vero percentile. Infatti il campione in questione, in questo caso rappresentato da una linea grigia più scura (@fig-ic-copertura), non contiene il vero valore del 5° percentile a livello della popolazione (che in questo caso conosciamo, perché i dati sono simulati, ed è `r f2(vero_p5)`), ma la maggior parte (in teoria, immaginando infiniti campionamenti, il 95%) degli intervalli, lo contiene. Nella figura, su 50 campioni, gli intervalli che non contengono il valore vero sono `r n_mancati`: in un numero finito di campioni la proporzione osservata è vicina, ma non necessariamente uguale, a quella teorica.
+Questo può essere compreso con un esempio. Supponiamo di essere interessati all'intervallo di confidenza intorno al 5° percentile di un campione di 120 partecipanti, come nell'esempio appena visto, in cui l'intervallo va da `r f2(ic5$inf)` a `r f2(ic5$sup)`. Quello che indica questo _non è che che c'è il 95% di probabilità che il percentile a livello di popolazione sia nell'intervallo_. Ma che se estraessimo ulteriori campioni con lo stesso metodo e lo facessimo infinite volte, il 95% delle volte gli intervalli conterrebbero il vero percentile. Infatti il campione in questione (il primo in alto nella @fig-ic-copertura) non contiene il vero valore del 5° percentile a livello della popolazione (che in questo caso conosciamo, perché i dati sono simulati, ed è `r f2(vero_p5)`), ma la maggior parte (in teoria, immaginando infiniti campionamenti, il 95%) degli intervalli, lo contiene. Nella figura, su 50 campioni, gli intervalli che non contengono il valore vero sono `r n_mancati`: in un numero finito di campioni la proporzione osservata è vicina, ma non necessariamente uguale, a quella teorica.
 
 :::{.callout-note}
 ## Come leggere un intervallo di confidenza al $(1-\alpha) \times 100\%$
@@ -1538,7 +1541,7 @@ Il livello di confidenza si indica in generale come $(1-\alpha) \times 100\%$: c
 #| echo: false
 #| warning: false
 #| message: false
-#| fig-cap: "Intervalli di confidenza al 95% per il 5° percentile, calcolati su 50 campioni di 120 persone estratti dalla stessa popolazione simulata. La linea verticale tratteggiata indica il vero 5° percentile della popolazione. Gli intervalli in blu non lo contengono. Il campione dell'esempio nel testo (in alto, grigio scuro) è uno di questi."
+#| fig-cap: "Intervalli di confidenza al 95% per il 5° percentile, calcolati su 50 campioni di 120 persone estratti dalla stessa popolazione simulata. La linea verticale tratteggiata indica il vero 5° percentile della popolazione. Gli intervalli in blu non lo contengono. Il campione dell'esempio nel testo è il primo in alto."
 #| fig-width: 8
 #| fig-height: 6
 #| fig-dpi: 200
@@ -1546,19 +1549,17 @@ Il livello di confidenza si indica in generale come $(1-\alpha) \times 100\%$: c
 
 library(ggplot2)
 
-copertura_dat$tipo <- ifelse(copertura_dat$esempio, "esempio",
-                             ifelse(copertura_dat$contiene, "contiene", "non contiene"))
+copertura_dat$tipo <- ifelse(copertura_dat$contiene, "contiene", "non contiene")
 
 ggplot(copertura_dat, aes(y = rev(campione), yend = rev(campione), x = inf, xend = sup, colour = tipo)) +
-  geom_segment(aes(linewidth = esempio)) +
+  geom_segment(linewidth = 0.8) +
   geom_vline(xintercept = vero_p5, linetype = "dashed", colour = "black", linewidth = 0.7) +
   annotate("text", x = vero_p5, y = 52.5, hjust = -0.05, size = 3.3, fontface = "italic",
            label = paste0("vero 5° percentile della popolazione (", f1(vero_p5), ")")) +
   annotate("text", x = ic5$inf, y = 51.3, hjust = 0, size = 3.1, fontface = "italic", colour = "grey15",
            label = "campione dell'esempio") +
-  scale_colour_manual(values = c(contiene = "grey70", `non contiene` = "steelblue", esempio = "grey15"),
+  scale_colour_manual(values = c(contiene = "grey70", `non contiene` = "steelblue"),
                       guide = "none") +
-  scale_linewidth_manual(values = c(`FALSE` = 0.8, `TRUE` = 1.6), guide = "none") +
   scale_y_continuous(limits = c(0.5, 53.5), breaks = NULL) +
   labs(x = "Punteggio (corretto)", y = "Campioni") +
   theme_minimal(base_size = 12) +
