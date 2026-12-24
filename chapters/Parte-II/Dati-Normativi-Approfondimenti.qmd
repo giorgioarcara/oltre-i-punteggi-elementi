@@ -15,6 +15,7 @@ Questo capitolo approfondisce alcuni aspetti tecnici dei metodi statistici per i
 
 f1 <- function(v) formatC(v, format = "f", digits = 1)
 f2 <- function(v) formatC(v, format = "f", digits = 2)
+f3 <- function(v) formatC(v, format = "f", digits = 3)
 ```
 
 ## Funzioni di supporto {#funzioni-supporto}
@@ -412,6 +413,7 @@ La simulazione mostra tre aspetti (@fig-sim-soglie):
 - **con campioni piccoli le soglie variano molto da campione a campione.** Con 20 persone la deviazione standard delle soglie è di `r f2(summary_tab["20", "sd_z"])` punti per la soglia z e di `r f2(summary_tab["20", "sd_np"])` punti per il 5° percentile: la soglia calcolata su _un_ campione può essere molto lontana da quella della popolazione. È la differenza tra campione e popolazione discussa nel [Capitolo 3](../Dati-Normativi.qmd#intervalli-confidenza);
 - **all'aumentare della numerosità entrambe le soglie si concentrano, ma intorno a valori diversi.** Con 1000 persone la soglia z si concentra intorno a `r f2(summary_tab["1000", "mean_z"])`, che è la soglia z calcolata sulla popolazione, e non intorno al vero 5° percentile (`r f2(true_p5)`). A differenza di quanto accade con la [popolazione normale](#sim-soglie-z-normale), un campione più grande rende la stima più _precisa_, ma non corregge l'errore dovuto alla forma della distribuzione: con una distribuzione asimmetrica, media $- 1.645$ deviazioni standard non è il 5° percentile, nemmeno nella popolazione;
 - **il 5° percentile non parametrico converge al valore vero** (in media `r f2(summary_tab["1000", "mean_np"])` con 1000 persone), ma con campioni piccoli è la stima più variabile, perché dipende da pochissime osservazioni nella coda della distribuzione.
+
 
 ## Definizioni di rango percentile {#def-rango-percentile}
 
@@ -1107,3 +1109,127 @@ max(m[upper_cp <= p]) + 1 == outer_rank    # TRUE
 # superiore alla 16ª osservazione ordinata (limite di tolleranza interno)
 min(m[lower_cp >= p]) == inner_rank        # TRUE
 ```
+
+
+### Punteggi z e test t di Crawford e Howell: quando convergono {#z-vs-crawford}
+
+Come visto nel [Capitolo 3](../Dati-Normativi.qmd#limiti-punteggi-z), il punteggio $z$ tratta la media $\bar{X}$ e la deviazione standard $s$ del campione normativo come se fossero quelle della popolazione. Crawford e Howell propongono di confrontare il punteggio $x$ di una persona con il campione normativo attraverso un test $t$ modificato, che tiene conto della numerosità $N$ del campione `(\cite{crawford1998comparing})`{=latex}`(Crawford & Howell, 1998)`{=html}:
+
+$$z = \frac{x - \bar{X}}{s} \qquad\qquad t = \frac{x - \bar{X}}{s \sqrt{\frac{N + 1}{N}}} \quad \text{con } N - 1 \text{ gradi di libertà}$$
+
+La probabilità unilaterale associata al punteggio si ottiene dalla distribuzione normale nel caso del punteggio $z$ ($p_z$) e dalla distribuzione $t$ di Student con $N - 1$ gradi di libertà nel caso del test di Crawford e Howell ($p_t$). Rispetto al punteggio $z$ cambiano due cose:
+
+- il denominatore è moltiplicato per $\sqrt{(N + 1)/N}$, che tiene conto dell'incertezza nella stima della media del campione normativo;
+- la distribuzione $t$ ha code più "pesanti" della distribuzione normale, e questo tiene conto dell'incertezza nella stima della deviazione standard.
+
+
+Entrambe le differenze si riducono all'aumentare di $N$: $\sqrt{(N + 1)/N}$ si avvicina a 1 e la distribuzione $t$ si avvicina alla distribuzione normale. Con campioni normativi grandi i due metodi danno quindi lo stesso risultato. Ma quanto deve essere grande il campione? Possiamo rispondere in due modi: analiticamente, a partire dalle formule e tramite una simulazione.
+
+**Confronto punteggi z e test t tramite formule** Consideriamo una persona che si trova esattamente sulla soglia del 5% secondo i punti $z$, cioè con $z = -1.645$ e quindi $p_z = 0.05$. Con le formule precedenti possiamo calcolare il valore di $p_t$ per la stessa persona, per ogni numerosità del campione normativo da 5 a 500 persone. Possiamo anche calcolare il punteggio $z$ che corrisponde alla soglia del 5% secondo il test di Crawford e Howell, cioè il valore di $z$ per cui $p_t = 0.05$:
+
+$$z_{\text{soglia}} = t_{0.05,\, N - 1} \sqrt{\frac{N + 1}{N}}$$
+
+dove $t_{0.05,\, N - 1}$ è il quantile 0.05 della distribuzione $t$ con $N - 1$ gradi di libertà.
+
+**Con una simulazione.** Il valore di $p_t$ calcolato per $z = -1.645$ ha anche un significato pratico. Se la persona da valutare appartiene alla stessa popolazione normale del campione normativo, la quantità $t$ segue esattamente una distribuzione $t$ con $N - 1$ gradi di libertà. La probabilità che il suo punteggio $z$ sia inferiore a $-1.645$ (cioè che venga classificata sotto la soglia del 5% pur appartenendo alla popolazione) è quindi proprio $p_t$ calcolato per $z = -1.645$. Possiamo verificarlo simulando molte volte un campione normativo e una persona estratti dalla stessa popolazione normale, e contando quanto spesso la persona viene classificata sotto la soglia del 5% con ciascuno dei due metodi.
+
+#### In R
+
+Il codice seguente calcola $p_t$ e $z_{\text{soglia}}$ con le formule.
+
+```{r}
+#| label: codice-crawford-formule
+#| echo: true
+
+# --- 1. Con le formule -----------------------------------------------
+n_grid <- 5:500                 # numerosità del campione normativo
+z_obs <- qnorm(0.05)            # -1.645: persona sulla soglia del 5% (p_z = 0.05)
+
+# p unilaterale del test di Crawford e Howell per la stessa persona
+p_crawford <- pt(z_obs / sqrt((n_grid + 1) / n_grid), df = n_grid - 1)
+
+# punteggio z corrispondente alla soglia del 5% secondo il test di Crawford e Howell
+z_crit_crawford <- qt(0.05, df = n_grid - 1) * sqrt((n_grid + 1) / n_grid)
+
+# Alcuni valori
+n_show <- c(5, 10, 20, 30, 50, 100, 200, 300, 500)
+round(data.frame(N = n_show,
+                 p_z = pnorm(z_obs),
+                 p_t = p_crawford[n_grid %in% n_show],
+                 z_soglia = z_crit_crawford[n_grid %in% n_show]), 3)
+
+# Prima numerosità con p_t entro 0.005 da p_z (cioè p_t <= 0.055)
+n_conv <- n_grid[which(p_crawford <= 0.055)[1]]
+n_conv
+```
+
+Il codice seguente esegue la simulazione e confronta i risultati con le formule (@fig-crawford-z).
+
+```{r}
+#| label: codice-crawford-simulazione
+#| echo: true
+
+# --- 2. Con una simulazione ------------------------------------------
+# Campione normativo e persona da valutare estratti dalla stessa
+# popolazione normale (media 20 e deviazione standard 3, come sopra)
+set.seed(2029)
+n_sim <- 20000
+sample_sizes_crawford <- c(5, 10, 20, 30, 50, 100, 200, 300, 500)
+
+sim_crawford <- t(sapply(sample_sizes_crawford, function(n) {
+  below_z <- logical(n_sim)
+  below_t <- logical(n_sim)
+  for (i in 1:n_sim) {
+    norm_dat <- rnorm(n, mean = mu, sd = sigma)   # campione normativo
+    new_subj <- rnorm(1, mean = mu, sd = sigma)   # persona della stessa popolazione
+    z <- (new_subj - mean(norm_dat)) / sd(norm_dat)
+    t_ch <- z / sqrt((n + 1) / n)
+    below_z[i] <- pnorm(z) < 0.05                 # sotto la soglia, punti z
+    below_t[i] <- pt(t_ch, df = n - 1) < 0.05     # sotto la soglia, Crawford e Howell
+  }
+  c(N = n, z = mean(below_z), crawford = mean(below_t))
+}))
+
+# Proporzione di persone classificate sotto la soglia del 5%,
+# accanto al valore previsto dalla formula per i punti z
+round(cbind(sim_crawford,
+            formula_z = p_crawford[n_grid %in% sample_sizes_crawford]), 3)
+```
+
+```{r}
+#| label: fig-crawford-z
+#| echo: true
+#| fig-cap: "Punti z e test t di Crawford e Howell al variare della numerosità del campione normativo (asse orizzontale in scala logaritmica). La linea continua è il valore di $p_t$ calcolato con la formula per una persona con $z = -1.645$ ($p_z = 0.05$, linea tratteggiata): è anche la probabilità che una persona della stessa popolazione del campione normativo venga classificata sotto la soglia del 5% con i punti z. I punti sono le proporzioni osservate nella simulazione (20000 ripetizioni per ciascuna numerosità): in blu con i punti z, in grigio con il test di Crawford e Howell."
+#| fig-width: 8
+#| fig-height: 5
+#| fig-dpi: 200
+#| out-width: "85%"
+
+# --- 3. La figura ----------------------------------------------------
+# spazio in basso per la legenda (oma)
+par(mar = c(4.5, 4.5, 1, 1), oma = c(3, 0, 0, 0), cex.lab = 1.3, cex.axis = 1.2)
+plot(n_grid, p_crawford, type = "l", lwd = 2, log = "x", xaxt = "n",
+     ylim = c(0, 0.11), xlab = "Numerosità del campione normativo (N)",
+     ylab = "Probabilità")
+axis(1, at = sample_sizes_crawford)
+abline(h = 0.05, lwd = 2, lty = 2)
+points(sim_crawford[, "N"], sim_crawford[, "z"], pch = 19, cex = 1.4, col = "steelblue")
+points(sim_crawford[, "N"], sim_crawford[, "crawford"], pch = 19, cex = 1.4, col = "grey50")
+
+# Legenda unica, sotto il grafico
+par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
+plot.new()
+legend("bottom", ncol = 2, bty = "n", cex = 1.1,
+       lty = c(1, 2, NA, NA), lwd = c(2, 2, NA, NA), pch = c(NA, NA, 19, 19),
+       col = c("black", "black", "steelblue", "grey50"),
+       legend = c("formula (z = -1.645)", "0.05",
+                  "simulazione: punti z", "simulazione: Crawford e Howell"))
+```
+
+Le formule e la simulazione mostrano tre aspetti (@fig-crawford-z):
+
+- **con campioni piccoli i due metodi danno risultati molto diversi.** Con 5 persone nel campione normativo, una persona con $z = -1.645$ ha $p_t =$ `r f3(p_crawford[n_grid == 5])`, circa il doppio di $p_z = 0.05$. Per essere sotto la soglia del 5% secondo il test di Crawford e Howell, la persona dovrebbe avere $z =$ `r f2(z_crit_crawford[n_grid == 5])`. Con un campione così piccolo, quindi, il punteggio $z$ fa sembrare il punteggio più anomalo di quanto sia;
+- **la conseguenza pratica è un eccesso di falsi positivi con i punti z.** Nella simulazione, con 5 persone nel campione normativo, la soglia del 5% basata sui punti $z$ classifica come "sotto soglia" il `r f1(100 * sim_crawford[sim_crawford[, "N"] == 5, "z"])`% delle persone che appartengono alla stessa popolazione del campione, invece del 5% atteso, come previsto dalla formula. Con il test di Crawford e Howell la proporzione resta intorno al 5% a ogni numerosità (`r f1(100 * sim_crawford[sim_crawford[, "N"] == 5, "crawford"])`% con 5 persone);
+- **i due metodi convergono, ma lentamente.** La differenza si riduce rapidamente nelle prime decine di persone: con 20 persone $p_t$ è `r f3(p_crawford[n_grid == 20])`, con 50 persone `r f3(p_crawford[n_grid == 50])`. La differenza tra $p_t$ e $p_z$ scende sotto 0.005 (cioè $p_t \leq 0.055$) a partire da `r n_conv` persone, con 300 persone $p_t$ è `r formatC(p_crawford[n_grid == 300], format = "f", digits = 4)` e con 500 persone `r formatC(p_crawford[n_grid == 500], format = "f", digits = 4)`. Con campioni normativi di qualche centinaio di persone la differenza tra i due metodi è quindi trascurabile per l'uso clinico, mentre con campioni di poche decine di persone (frequenti, ad esempio, nei gruppi di controllo degli studi su casi singoli) il test di Crawford e Howell è preferibile. Dal punto di vista matematico, però, i due metodi coincidono solo al limite, per $N$ che tende a infinito: per qualsiasi numerosità finita $\sqrt{(N + 1)/N}$ è maggiore di 1 e la distribuzione $t$ ha code più pesanti della normale, quindi $p_t$ è sempre (anche se di pochissimo) maggiore di $p_z$.
+
+Il test di Crawford e Howell risolve il problema della numerosità del campione, ma non quello della forma della distribuzione: come i punti $z$, assume che i punteggi della popolazione seguano una distribuzione normale `(\cite{crawford2006testing})`{=latex}`(Crawford et al., 2006)`{=html}.
