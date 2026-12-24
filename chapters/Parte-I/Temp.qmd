@@ -1,5 +1,7 @@
 ---
 hidden: true
+aliases:
+  - ../Temp.html
 ---
 
 # Lavoro in fase di sviluppo {.unnumbered}

@@ -27,15 +27,15 @@ Le voci seguenti sono ordinate alfabeticamente, per facilitarne la consultazione
 
 [Affidabilità]{#def-affidabilita}
 
-:   La qualità di un test di fornire punteggi consistenti in diverse misurazioni; può essere intesa come la precisione di un test (per analogia con la coppia accuratezza/precisione: la validità corrisponde all'accuratezza, l'affidabilità alla precisione). Un test valido deve necessariamente essere anche affidabile, ma non è vero il contrario. Per la trattazione estesa vedi [Capitolo 2, par. Affidabilità](../Validita-Affidabilita.qmd#affidabilita).
+:   La qualità di un test di fornire punteggi consistenti in diverse misurazioni; può essere intesa come la precisione di un test (per analogia con la coppia accuratezza/precisione: la validità corrisponde all'accuratezza, l'affidabilità alla precisione). Un test valido deve necessariamente essere anche affidabile, ma non è vero il contrario. Per la trattazione estesa vedi [Capitolo 2, par. Affidabilità](../Parte-I/Validita-Affidabilita.qmd#affidabilita).
 
 [Affidabilità split-half]{#def-affidabilita-split-half}
 
-:   Un tipo di affidabilità che indica la consistenza di un test confrontando il punteggio ottenuto da metà degli item (tipicamente quelli pari) con quello ottenuto con l'altra metà (tipicamente quelli dispari), corretto poi con la formula di Spearman-Brown. Per la trattazione estesa vedi [Capitolo 2, par. Affidabilità Split-Half](../Validita-Affidabilita.qmd#affidabilità-split-half).
+:   Un tipo di affidabilità che indica la consistenza di un test confrontando il punteggio ottenuto da metà degli item (tipicamente quelli pari) con quello ottenuto con l'altra metà (tipicamente quelli dispari), corretto poi con la formula di Spearman-Brown. Per la trattazione estesa vedi [Capitolo 2, par. Affidabilità Split-Half](../Parte-I/Validita-Affidabilita.qmd#affidabilità-split-half).
 
 [Affidabilità test-retest]{#def-affidabilita-test-retest}
 
-:   La stabilità dei punteggi ottenuti quando lo stesso test viene somministrato alle stesse persone in due occasioni diverse, assumendo che nell'intervallo non si siano verificati cambiamenti reali nel costrutto misurato. È influenzata dall'intervallo tra le somministrazioni e dall'effetto pratica (vedi [Effetto pratica](#effetto-pratica)). Per la trattazione estesa vedi [Capitolo 2, par. Affidabilità test–retest](../Validita-Affidabilita.qmd#affidabilita-test-retest).
+:   La stabilità dei punteggi ottenuti quando lo stesso test viene somministrato alle stesse persone in due occasioni diverse, assumendo che nell'intervallo non si siano verificati cambiamenti reali nel costrutto misurato. È influenzata dall'intervallo tra le somministrazioni e dall'effetto pratica (vedi [Effetto pratica](#effetto-pratica)). Per la trattazione estesa vedi [Capitolo 2, par. Affidabilità test–retest](../Parte-I/Validita-Affidabilita.qmd#affidabilita-test-retest).
 
 [Alpha di Cronbach e omega di McDonald]{#alpha-omega}
 
@@ -51,7 +51,7 @@ Le voci seguenti sono ordinate alfabeticamente, per facilitarne la consultazione
 
 [Consistenza interna]{#def-consistenza-interna}
 
-:   Indice che esprime quanto gli item di un test sono tra loro coerenti, cioè quanto misurano, almeno in parte, la stessa cosa. Si stima tipicamente con l'alpha di Cronbach o l'omega di McDonald (vedi [Alpha di Cronbach e omega di McDonald](#alpha-omega)). Per la trattazione estesa vedi [Capitolo 2, par. Consistenza Interna](../Validita-Affidabilita.qmd#consistenza-interna).
+:   Indice che esprime quanto gli item di un test sono tra loro coerenti, cioè quanto misurano, almeno in parte, la stessa cosa. Si stima tipicamente con l'alpha di Cronbach o l'omega di McDonald (vedi [Alpha di Cronbach e omega di McDonald](#alpha-omega)). Per la trattazione estesa vedi [Capitolo 2, par. Consistenza Interna](../Parte-I/Validita-Affidabilita.qmd#consistenza-interna).
 
 [Content Validity Index e Content Validity Ratio (CVI, CVR)]{#cvi-cvr}
 
@@ -65,7 +65,7 @@ Le voci seguenti sono ordinate alfabeticamente, per facilitarne la consultazione
 [Costrutto]{#costrutto}
 
 :   Un concetto psicologico non direttamente osservabile. Esempi di costrutti sono Ansia, Depressione, Memoria, Attenzione, etc. I costrutti sono osservabili tramite _comportamenti_ direttamente osservabili che si assume siano associati al costrutto. Un aspetto fondamentale (e caratteristico della Psicometria) è che la relazione tra Costrutto e comportamenti osservabili non è mai perfetta.
-    _Nota_: un costrutto è reso misurabile associandolo a uno o più _indicatori_, cioè comportamenti osservabili (ad esempio le risposte a un test) che si assume ne siano manifestazione. Per la trattazione estesa, con esempi, vedi [Capitolo 1, par. Misurazione e neuropsicologia clinica](../Misurazione.qmd#callout-costrutto-indicatore).
+    _Nota_: un costrutto è reso misurabile associandolo a uno o più _indicatori_, cioè comportamenti osservabili (ad esempio le risposte a un test) che si assume ne siano manifestazione. Per la trattazione estesa, con esempi, vedi [Capitolo 1, par. Misurazione e neuropsicologia clinica](../Parte-I/Misurazione.qmd#callout-costrutto-indicatore).
 
 [Curva ROC]{#curva-roc}
 
@@ -162,11 +162,11 @@ Le voci seguenti sono ordinate alfabeticamente, per facilitarne la consultazione
 
 [Misurazione secondo Stevens (1946)]{#def-stevens}
 
-:   La misurazione è "l'assegnazione di numeri a oggetti o eventi secondo determinate regole". È la definizione di misurazione storicamente più influente in psicologia, associata alla distinzione tra scale nominale, ordinale, a intervalli e a rapporti. Per la trattazione estesa vedi [Capitolo 1, par. La definizione di misurazione di S.S. Stevens](../Misurazione.qmd#stevens).
+:   La misurazione è "l'assegnazione di numeri a oggetti o eventi secondo determinate regole". È la definizione di misurazione storicamente più influente in psicologia, associata alla distinzione tra scale nominale, ordinale, a intervalli e a rapporti. Per la trattazione estesa vedi [Capitolo 1, par. La definizione di misurazione di S.S. Stevens](../Parte-I/Misurazione.qmd#stevens).
 
 [Misurazione secondo Suppes e Zinnes (1963)]{#def-suppes-zinnes}
 
-:   Una definizione più formale e rigorosa di misurazione, secondo cui misurare consiste in un **omomorfismo**, cioè una corrispondenza che preserva le relazioni, tra un insieme di entità del mondo empirico (Sistema Relazionale Empirico) e un insieme di numeri (Sistema Relazionale Numerico). Per la trattazione estesa vedi [Capitolo 1, par. Definizione di Misurazione secondo Suppes e Zinnes](../Misurazione.qmd#suppes-zinnes).
+:   Una definizione più formale e rigorosa di misurazione, secondo cui misurare consiste in un **omomorfismo**, cioè una corrispondenza che preserva le relazioni, tra un insieme di entità del mondo empirico (Sistema Relazionale Empirico) e un insieme di numeri (Sistema Relazionale Numerico). Per la trattazione estesa vedi [Capitolo 1, par. Definizione di Misurazione secondo Suppes e Zinnes](../Parte-I/Misurazione.qmd#suppes-zinnes).
 
 [MMSE (Mini-Mental State Examination)]{#mmse}
 
@@ -223,7 +223,7 @@ Nel contesto dei dati normativi, invece, il termine _rappresentatività_ è comu
 
 [Scale di misura (nominale, ordinale, a intervalli, a rapporti)]{#scale-di-misura}
 
-:   Le quattro categorie di scale di misura individuate da S.S. Stevens (1946), organizzate gerarchicamente in base alle operazioni statistiche che consentono. La scala nominale permette solo di classificare in categorie senza ordine (es. sesso, colori). La scala ordinale introduce un ordine tra le categorie, ma le distanze tra loro non hanno un significato definito (es. titolo di studio). La scala a intervalli ha ordine e intervalli uguali, ma senza uno zero assoluto (es. temperatura in °C). La scala a rapporti ha in aggiunta uno zero assoluto, che rende possibili tutte le operazioni aritmetiche (es. età, tempi di reazione). Ogni livello superiore della gerarchia consente le operazioni possibili ai livelli inferiori, oltre alle proprie. Per la trattazione estesa vedi [Capitolo 1, par. La definizione di misurazione di S.S. Stevens (1946) e le scale di misura](../Misurazione.qmd#stevens).
+:   Le quattro categorie di scale di misura individuate da S.S. Stevens (1946), organizzate gerarchicamente in base alle operazioni statistiche che consentono. La scala nominale permette solo di classificare in categorie senza ordine (es. sesso, colori). La scala ordinale introduce un ordine tra le categorie, ma le distanze tra loro non hanno un significato definito (es. titolo di studio). La scala a intervalli ha ordine e intervalli uguali, ma senza uno zero assoluto (es. temperatura in °C). La scala a rapporti ha in aggiunta uno zero assoluto, che rende possibili tutte le operazioni aritmetiche (es. età, tempi di reazione). Ogni livello superiore della gerarchia consente le operazioni possibili ai livelli inferiori, oltre alle proprie. Per la trattazione estesa vedi [Capitolo 1, par. La definizione di misurazione di S.S. Stevens (1946) e le scale di misura](../Parte-I/Misurazione.qmd#stevens).
 
 [Test di Screening]{#screening}
 
@@ -240,7 +240,7 @@ Nel contesto dei dati normativi, invece, il termine _rappresentatività_ è comu
 
 [Sistema Relazionale Empirico e Sistema Relazionale Numerico]{#sistema-relazionale-empirico-numerico}
 
-:   Concetti alla base della definizione di misurazione di Suppes e Zinnes (1963). Il Sistema Relazionale Empirico è l'insieme delle entità del mondo empirico che possiedono la proprietà che si vuole misurare (ad esempio oggetti di diversa lunghezza), insieme alle relazioni osservabili tra queste entità (ad esempio "essere più lungo di"). Il Sistema Relazionale Numerico è l'insieme di numeri (ad esempio i numeri Reali) usato per rappresentare il Sistema Relazionale Empirico. Misurare, secondo questa definizione, consiste nel trovare un omomorfismo, cioè una corrispondenza che preserva le relazioni, tra i due sistemi. Per la trattazione estesa vedi [Capitolo 1, par. Definizione di misurazione secondo Suppes e Zinnes (1963)](../Misurazione.qmd#suppes-zinnes).
+:   Concetti alla base della definizione di misurazione di Suppes e Zinnes (1963). Il Sistema Relazionale Empirico è l'insieme delle entità del mondo empirico che possiedono la proprietà che si vuole misurare (ad esempio oggetti di diversa lunghezza), insieme alle relazioni osservabili tra queste entità (ad esempio "essere più lungo di"). Il Sistema Relazionale Numerico è l'insieme di numeri (ad esempio i numeri Reali) usato per rappresentare il Sistema Relazionale Empirico. Misurare, secondo questa definizione, consiste nel trovare un omomorfismo, cioè una corrispondenza che preserva le relazioni, tra i due sistemi. Per la trattazione estesa vedi [Capitolo 1, par. Definizione di misurazione secondo Suppes e Zinnes (1963)](../Parte-I/Misurazione.qmd#suppes-zinnes).
 
 
 [Statistica]{#statistica}
@@ -255,11 +255,11 @@ Nel contesto dei dati normativi, invece, il termine _rappresentatività_ è comu
 
 [Teoria Classica dei Test (CTT)]{#def-ctt}
 
-:   Il framework psicometrico su cui si basa la maggior parte dei test neuropsicologici attualmente disponibili, riassunto dall'equazione $X = T + E$: il punteggio osservato ($X$) è la somma del punteggio vero ($T$, la quantità di costrutto effettivamente posseduta dalla persona) e di una componente di errore casuale ($E$). Per la trattazione estesa vedi [Capitolo 1, par. Teoria Classica dei Test](../Misurazione.qmd#teoria-classica-dei-test).
+:   Il framework psicometrico su cui si basa la maggior parte dei test neuropsicologici attualmente disponibili, riassunto dall'equazione $X = T + E$: il punteggio osservato ($X$) è la somma del punteggio vero ($T$, la quantità di costrutto effettivamente posseduta dalla persona) e di una componente di errore casuale ($E$). Per la trattazione estesa vedi [Capitolo 1, par. Teoria Classica dei Test](../Parte-I/Misurazione.qmd#teoria-classica-dei-test).
 
 [Test (definizione di Cronbach, 1990)]{#gloss-test-cronbach}
 
-:   Un test è "una procedura sistematica per l'osservazione del comportamento di una persona e per la sua descrizione con l'aiuto di una scala numerica o tramite categorie prefissate". Una delle definizioni di test più diffuse in psicologia. Per la trattazione estesa vedi [Capitolo 1, par. I test](../Misurazione.qmd#callout-test-cronbach).
+:   Un test è "una procedura sistematica per l'osservazione del comportamento di una persona e per la sua descrizione con l'aiuto di una scala numerica o tramite categorie prefissate". Una delle definizioni di test più diffuse in psicologia. Per la trattazione estesa vedi [Capitolo 1, par. I test](../Parte-I/Misurazione.qmd#callout-test-cronbach).
 
 [Test dei Proverbi]{#test-proverbi}
 
@@ -271,27 +271,27 @@ Nel contesto dei dati normativi, invece, il termine _rappresentatività_ è comu
 
 [Validità]{#def-validita}
 
-:   Il grado in cui un test misura effettivamente ciò che intende misurare. Non è una proprietà generale e assoluta di un test, ma va sempre riferita a un suo utilizzo specifico, in una determinata popolazione e contesto. È oggi concepita come un concetto unitario, sostenuto da diverse fonti di evidenza (basate su contenuto, processi di risposta, struttura interna, relazioni con altre variabili e conseguenze del testing) piuttosto che da tipi distinti di validità `(\cite{aera2014standards})`{=latex}`(AERA, APA, & NCME, 2014)`{=html}. Per la trattazione estesa, con le varie fonti di evidenza, vedi [Capitolo 2, par. Validità](../Validita-Affidabilita.qmd#validità).
+:   Il grado in cui un test misura effettivamente ciò che intende misurare. Non è una proprietà generale e assoluta di un test, ma va sempre riferita a un suo utilizzo specifico, in una determinata popolazione e contesto. È oggi concepita come un concetto unitario, sostenuto da diverse fonti di evidenza (basate su contenuto, processi di risposta, struttura interna, relazioni con altre variabili e conseguenze del testing) piuttosto che da tipi distinti di validità `(\cite{aera2014standards})`{=latex}`(AERA, APA, & NCME, 2014)`{=html}. Per la trattazione estesa, con le varie fonti di evidenza, vedi [Capitolo 2, par. Validità](../Parte-I/Validita-Affidabilita.qmd#validità).
 
 [Validità di contenuto]{#def-validita-contenuto}
 
-:   Il grado in cui gli item di un test coprono in modo adeguato e rappresentativo tutti gli aspetti rilevanti di ciò che si intende misurare. Si valuta tipicamente tramite giudizio di esperti, anche con metodi quantitativi come il Content Validity Index/Ratio o il Delphi Consensus (vedi [CVI/CVR](#cvi-cvr), [Delphi Consensus](#delphi)). Per la trattazione estesa vedi [Capitolo 2, par. Validità di contenuto](../Validita-Affidabilita.qmd#validita-contenuto).
+:   Il grado in cui gli item di un test coprono in modo adeguato e rappresentativo tutti gli aspetti rilevanti di ciò che si intende misurare. Si valuta tipicamente tramite giudizio di esperti, anche con metodi quantitativi come il Content Validity Index/Ratio o il Delphi Consensus (vedi [CVI/CVR](#cvi-cvr), [Delphi Consensus](#delphi)). Per la trattazione estesa vedi [Capitolo 2, par. Validità di contenuto](../Parte-I/Validita-Affidabilita.qmd#validita-contenuto).
 
 [Validità di costrutto]{#def-validita-costrutto}
 
-:   Il grado in cui i punteggi di un test si comportano in accordo con la teoria del costrutto (vedi [Costrutto](#costrutto)) che il test intende misurare. Nella classificazione più recente degli Standards 2014 non costituisce più una fonte di evidenza a sé, ma è distribuita soprattutto tra le evidenze di struttura interna (struttura fattoriale) e quelle di relazione con altre variabili (validità convergente/divergente, coerenza dei risultati con la teoria). Resta un'etichetta classica ampiamente utilizzata. Per la trattazione estesa vedi [Capitolo 2, par. Validità di costrutto](../Validita-Affidabilita.qmd#validita-costrutto).
+:   Il grado in cui i punteggi di un test si comportano in accordo con la teoria del costrutto (vedi [Costrutto](#costrutto)) che il test intende misurare. Nella classificazione più recente degli Standards 2014 non costituisce più una fonte di evidenza a sé, ma è distribuita soprattutto tra le evidenze di struttura interna (struttura fattoriale) e quelle di relazione con altre variabili (validità convergente/divergente, coerenza dei risultati con la teoria). Resta un'etichetta classica ampiamente utilizzata. Per la trattazione estesa vedi [Capitolo 2, par. Validità di costrutto](../Parte-I/Validita-Affidabilita.qmd#validita-costrutto).
 
 [Validità di criterio]{#def-validita-criterio}
 
-:   Il grado in cui i punteggi di un test risultano associati a un criterio esterno rilevante e misurabile (ad esempio un gold standard, vedi [Gold standard](#gold-standard)). Si distingue in validità concorrente (criterio misurato nello stesso momento del test) e validità predittiva (criterio misurato in un momento successivo). Il criterio può essere una variabile continua oppure categoriale: in quest'ultimo caso si parla di validità per gruppi noti (known-groups validity). Per la trattazione estesa vedi [Capitolo 2, par. Validità di criterio](../Validita-Affidabilita.qmd#validita-criterio).
+:   Il grado in cui i punteggi di un test risultano associati a un criterio esterno rilevante e misurabile (ad esempio un gold standard, vedi [Gold standard](#gold-standard)). Si distingue in validità concorrente (criterio misurato nello stesso momento del test) e validità predittiva (criterio misurato in un momento successivo). Il criterio può essere una variabile continua oppure categoriale: in quest'ultimo caso si parla di validità per gruppi noti (known-groups validity). Per la trattazione estesa vedi [Capitolo 2, par. Validità di criterio](../Parte-I/Validita-Affidabilita.qmd#validita-criterio).
 
 [Validità di facciata]{#def-validita-facciata}
 
-:   Il grado in cui un test **appare** misurare ciò che intende misurare, sulla base di un giudizio qualitativo e non di dati empirici. È il tipo di validità meno rigoroso e non è mai sufficiente, da solo, per concludere che uno strumento misuri davvero ciò che intende misurare. Nonostante sia storicamente citata tra i tipi di validità, non compare come fonte di evidenza negli Standards for Educational and Psychological Testing (AERA, APA, & NCME, 2014) ed è quindi trattata nel capitolo come una considerazione pratica a parte, non come evidenza tecnica di validità. Per la trattazione estesa vedi [Capitolo 2, par. Validità di facciata](../Validita-Affidabilita.qmd#validita-facciata).
+:   Il grado in cui un test **appare** misurare ciò che intende misurare, sulla base di un giudizio qualitativo e non di dati empirici. È il tipo di validità meno rigoroso e non è mai sufficiente, da solo, per concludere che uno strumento misuri davvero ciò che intende misurare. Nonostante sia storicamente citata tra i tipi di validità, non compare come fonte di evidenza negli Standards for Educational and Psychological Testing (AERA, APA, & NCME, 2014) ed è quindi trattata nel capitolo come una considerazione pratica a parte, non come evidenza tecnica di validità. Per la trattazione estesa vedi [Capitolo 2, par. Validità di facciata](../Parte-I/Validita-Affidabilita.qmd#validita-facciata).
 
 [Validità ecologica]{#def-validita-ecologica}
 
-:   Il grado in cui il punteggio di un test predice il comportamento della persona nella vita quotidiana reale, al di fuori del contesto di somministrazione. Particolarmente rilevante in neuropsicologia clinica e forense. Per la trattazione estesa vedi [Capitolo 2, par. Validità ecologica](../Validita-Affidabilita.qmd#validita-ecologica).
+:   Il grado in cui il punteggio di un test predice il comportamento della persona nella vita quotidiana reale, al di fuori del contesto di somministrazione. Particolarmente rilevante in neuropsicologia clinica e forense. Per la trattazione estesa vedi [Capitolo 2, par. Validità ecologica](../Parte-I/Validita-Affidabilita.qmd#validita-ecologica).
 
 [Valutazione neuropsicologica]{#valutazione-neuropsicologica}
 

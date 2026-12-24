@@ -8,6 +8,8 @@ result
 .Rshistory
 
 chapters/*.html
+chapters/Parte-I/*.html
+chapters/Parte-II/*.html
 chapters/Appendici/*.html
 
 CLAUDE.md

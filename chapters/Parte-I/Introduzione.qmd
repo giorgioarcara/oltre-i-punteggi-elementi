@@ -1,5 +1,7 @@
 ---
 suppress-bibliography: true
+aliases:
+  - ../Introduzione.html
 ---
 
 # Introduzione {.unnumbered}
@@ -48,7 +50,7 @@ Non ricordo esattamente le parole, ma il concetto era il seguente:
 
 _"utilizzare la statistica è come guidare un'automobile, non occorre capire come funziona il motore per utilizzarla bene, basta sapere cosa è giusto o cosa non è giusto fare."_
 
-![**Utilizzare i test come guidare un automobile**: non serve conoscere il funzionamento esatto del motore per poterla guidare in maniera adeguata (ma vedi la prossima Figura)](../Figures/Auto_ChatGPT_BN.png){width="50%"}
+![**Utilizzare i test come guidare un automobile**: non serve conoscere il funzionamento esatto del motore per poterla guidare in maniera adeguata (ma vedi la prossima Figura)](../../Figures/Auto_ChatGPT_BN.png){width="50%"}
 
 
 Detta da H. Baayen, grandissimo esperto di statistica, questa affermazione faceva sorridere gli studenti, ma era chiara: utilizzare i metodi statistici correttamente non implica necessariamente conoscere tutto ciò che sta al di sotto, ma capire cosa è corretto fare e cosa non è corretto fare. Nel corso degli anni ho però pensato che fosse utile aggiungere una seconda parte che la metafora in un certo senso, già implica.
@@ -56,7 +58,7 @@ Detta da H. Baayen, grandissimo esperto di statistica, questa affermazione facev
 _"è vero che non serve conoscere come funziona il motore di un'automobile per saperla guidare, ma chi conosce bene come funziona il motore permette di sfruttarne meglio le potenzialità. Questo è ciò che accade per esempio per i piloti di formula 1"_
 
 
-![**Guidare un auto di F1 **: per essere un pilota professionista occorre conoscere bene come funziona il motore della propria vettura (ma guarda la prossima figura)](../Figures/F1_1_ChatGPT_BN.png){width="40%"}
+![**Guidare un auto di F1 **: per essere un pilota professionista occorre conoscere bene come funziona il motore della propria vettura (ma guarda la prossima figura)](../../Figures/F1_1_ChatGPT_BN.png){width="40%"}
 
 
 Per tornare al nostro argomento (e cioè i metodi statistici per la neuropsicologia) già conoscere cosa è corretto e cosa è sbagliato fare in termini di utilizzo dei test in neuropsicologia clinica e forense è molto importante, ma una conoscenza più approfondita ci permette di utilizzarli meglio e di capire in quali situazioni ci possono essere problemi o situazioni particolari che meritano attenzione.
@@ -65,7 +67,7 @@ Nello scrivere questo libro ho realizzato che si può aggiungere una terza parte
 
 _"un pilota non è però un ingegnere o un meccanico che è in grado di montare e smontare un motore o addirittura di costruirlo. Ne conosce bene il funzionamento (più di una persona comune), per notare possibili problemi, come vibrazioni o rumori insoliti e aiutare a comunicare con il team, ma rimane pur sempre un utilizzatore, che deve concentrarsi su altre abilità, cioè quelle di guida"_
 
-![**Un pilota di F1 ha comunque una conoscenza limitata del funzionamento del motore**: non possiede necessariamente le competenze di un meccanico o di un ingegnere, e questo è del tutto normale, non è ciò che ci si aspetta da chi guida a livello professionistico](../Figures/Mechanic_ChatGPT_BN.png){width="40%"}
+![**Un pilota di F1 ha comunque una conoscenza limitata del funzionamento del motore**: non possiede necessariamente le competenze di un meccanico o di un ingegnere, e questo è del tutto normale, non è ciò che ci si aspetta da chi guida a livello professionistico](../../Figures/Mechanic_ChatGPT_BN.png){width="40%"}
 
 La metafora che ho appena utilizzato ha però un rischio intrinseco e cioè quello di suggerire che ci debba essere una qualche competizione tra professioniste/i della neuropsicologia. In generale non penso che questo sia vero a parte rari casi (es. in ambito forense, siete in una sorta di _competizione_ con la controparte rispetto al convincere il giudice sulla vostra posizione). Il confronto dovrebbe essere piuttosto con sé stessi: poiché l'utilizzo dei test e misurazione sono così importanti nella neuropsicologia clinica, usare i test migliori e utilizzarli nel modo più corretto può essere la chiave per diventare una _versione migliore di sè stessi, in quanto professionisti_. 
 

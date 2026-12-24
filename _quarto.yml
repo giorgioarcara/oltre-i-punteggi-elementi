@@ -37,11 +37,11 @@ book:
     - index.qmd
     - part: "Parte I – Dai punteggi alle inferenze cliniche"
       chapters:
-      - chapters/Introduzione.qmd
-      - chapters/Misurazione.qmd
-      - chapters/Validita-Affidabilita.qmd
-      - chapters/Dati-Normativi.qmd
-      - chapters/Temp.qmd
+      - chapters/Parte-I/Introduzione.qmd
+      - chapters/Parte-I/Misurazione.qmd
+      - chapters/Parte-I/Validita-Affidabilita.qmd
+      - chapters/Parte-I/Dati-Normativi.qmd
+      - chapters/Parte-I/Temp.qmd
     - part: "Parte II – Approfondimenti tecnici"
       chapters:
       - chapters/Parte-II/Dati-Normativi-Approfondimenti.qmd

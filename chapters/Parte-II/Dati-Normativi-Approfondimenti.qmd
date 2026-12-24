@@ -7,7 +7,7 @@
 Questo capitolo è in bozza: contenuti, esempi e codice possono cambiare nelle prossime versioni.
 :::
 
-Questo capitolo approfondisce alcuni aspetti tecnici dei metodi statistici per i dati normativi introdotti nel [Capitolo 3](../Dati-Normativi.qmd#percentili-non-parametrici). Gli esempi sono accompagnati da blocchi di codice `R` (funzioni di base, più due [funzioni di supporto](#funzioni-supporto) definite all'inizio del capitolo) che replicano i risultati riportati nel testo.
+Questo capitolo approfondisce alcuni aspetti tecnici dei metodi statistici per i dati normativi introdotti nel [Capitolo 3](../Parte-I/Dati-Normativi.qmd#percentili-non-parametrici). Gli esempi sono accompagnati da blocchi di codice `R` (funzioni di base, più due [funzioni di supporto](#funzioni-supporto) definite all'inizio del capitolo) che replicano i risultati riportati nel testo.
 
 ::: {.content-visible when-format="html"}
 Il codice delle figure è nascosto e si può mostrare cliccando su "Codice della figura". Il codice completo del capitolo si può anche scaricare in un unico file `R`, diviso in sezioni come il testo.
@@ -90,7 +90,7 @@ beta_pop_mean_sd <- function(a, b, max_score = 30) {
 
 ### Calcolare i punteggi z {#calcolo-punteggi-z}
 
-Come visto nel [Capitolo 3](../Dati-Normativi.qmd#limiti-punteggi-z), il punteggio $z$ di una persona si ottiene sottraendo al suo punteggio $x$ la media del campione normativo $\bar{X}$ e dividendo per la deviazione standard del campione normativo $s$:
+Come visto nel [Capitolo 3](../Parte-I/Dati-Normativi.qmd#limiti-punteggi-z), il punteggio $z$ di una persona si ottiene sottraendo al suo punteggio $x$ la media del campione normativo $\bar{X}$ e dividendo per la deviazione standard del campione normativo $s$:
 
 $$z = \frac{x - \bar{X}}{s} \qquad s = \sqrt{\frac{\sum_{i=1}^{N} (x_i - \bar{X})^2}{N - 1}}$$
 
@@ -139,7 +139,7 @@ La funzione `pnorm()` traduce un punteggio $z$ in un percentile e `qnorm()` fa l
 
 ### Punti z e percentili non parametrici {#punti-z-percentili-np}
 
-Nel [Capitolo 3](../Dati-Normativi.qmd#limiti-punteggi-z) abbiamo visto un esempio di campione normativo con un effetto soffitto, in cui la soglia calcolata con i punti $z$ (media $- 1.645$ deviazioni standard) non corrisponde al 5° percentile osservato. Il codice seguente replica quei risultati.
+Nel [Capitolo 3](../Parte-I/Dati-Normativi.qmd#limiti-punteggi-z) abbiamo visto un esempio di campione normativo con un effetto soffitto, in cui la soglia calcolata con i punti $z$ (media $- 1.645$ deviazioni standard) non corrisponde al 5° percentile osservato. Il codice seguente replica quei risultati.
 
 #### In R
 
@@ -444,7 +444,7 @@ legend("bottom", ncol = 2, bty = "n", cex = 1.2,
 
 La simulazione mostra tre aspetti (@fig-sim-soglie):
 
-- **con campioni piccoli le soglie variano molto da campione a campione.** Con 20 persone la deviazione standard delle soglie è di `r f2(summary_tab["20", "sd_z"])` punti per la soglia z e di `r f2(summary_tab["20", "sd_np"])` punti per il 5° percentile: la soglia calcolata su _un_ campione può essere molto lontana da quella della popolazione. È la differenza tra campione e popolazione discussa nel [Capitolo 3](../Dati-Normativi.qmd#intervalli-confidenza);
+- **con campioni piccoli le soglie variano molto da campione a campione.** Con 20 persone la deviazione standard delle soglie è di `r f2(summary_tab["20", "sd_z"])` punti per la soglia z e di `r f2(summary_tab["20", "sd_np"])` punti per il 5° percentile: la soglia calcolata su _un_ campione può essere molto lontana da quella della popolazione. È la differenza tra campione e popolazione discussa nel [Capitolo 3](../Parte-I/Dati-Normativi.qmd#intervalli-confidenza);
 - **all'aumentare della numerosità entrambe le soglie si concentrano, ma intorno a valori diversi.** Con 1000 persone la soglia z si concentra intorno a `r f2(summary_tab["1000", "mean_z"])`, che è la soglia z calcolata sulla popolazione, e non intorno al vero 5° percentile (`r f2(true_p5)`). A differenza di quanto accade con la [popolazione normale](#sim-soglie-z-normale), un campione più grande rende la stima più _precisa_, ma non corregge l'errore dovuto alla forma della distribuzione: con una distribuzione asimmetrica, media $- 1.645$ deviazioni standard non è il 5° percentile, nemmeno nella popolazione;
 - **il 5° percentile non parametrico converge al valore vero** (in media `r f2(summary_tab["1000", "mean_np"])` con 1000 persone), ma con campioni piccoli è la stima più variabile, perché dipende da pochissime osservazioni nella coda della distribuzione.
 
@@ -516,7 +516,7 @@ sapply(1:9, function(method) quantile(norm_dat, probs = 0.25, type = method))
 
 ## Intervallo di confidenza intorno al percentile {#ic-percentile}
 
-Come discusso nel [Capitolo 3](../Dati-Normativi.qmd#intervalli-confidenza), l'incertezza dovuta al fatto che i dati normativi provengono da un campione può essere affrontata da due punti di vista. Il primo riguarda la **soglia**: quale punteggio delimita, nella popolazione, una certa percentuale dei punteggi più bassi (ad esempio il 5%)? In questo caso l'intervallo di confidenza si costruisce intorno a un **percentile**, cioè intorno a un punteggio. Il secondo punto di vista, la posizione della persona da valutare, è trattato in [Intervallo di confidenza intorno al rango percentile](#ic-rango-percentile).
+Come discusso nel [Capitolo 3](../Parte-I/Dati-Normativi.qmd#intervalli-confidenza), l'incertezza dovuta al fatto che i dati normativi provengono da un campione può essere affrontata da due punti di vista. Il primo riguarda la **soglia**: quale punteggio delimita, nella popolazione, una certa percentuale dei punteggi più bassi (ad esempio il 5%)? In questo caso l'intervallo di confidenza si costruisce intorno a un **percentile**, cioè intorno a un punteggio. Il secondo punto di vista, la posizione della persona da valutare, è trattato in [Intervallo di confidenza intorno al rango percentile](#ic-rango-percentile).
 
 È il punto di vista di chi costruisce le norme e deve fissare un cut-off. Il metodo binomiale descritto di seguito coincide con quello proposto da Wilks per i limiti di tolleranza non parametrici `(\cite{wilks1941determination})`{=latex}`(Wilks, 1941)`{=html}, che sono alla base del metodo dei Punteggi Equivalenti `(\cite{capitani2017outer})`{=latex}`(Capitani & Laiacona, 2017)`{=html}. Facchin e colleghi si concentrano proprio su questo problema, cioè sull'incertezza della soglia stimata nel campione normativo `(\cite{facchin2026moving})`{=latex}`(Facchin et al., 2026)`{=html}.
 
@@ -1036,7 +1036,7 @@ Crawford e colleghi propongono anche un'alternativa bayesiana `(\cite{crawford20
 
 $$\text{Beta}(0.5 + x,\; 0.5 + N - x)$$
 
-I suoi quantili 0.025 e 0.975 (in `R`, `qbeta()`) formano un _intervallo di credibilità_ al 95%. A differenza dell'intervallo di confidenza, l'intervallo di credibilità si può interpretare come l'intervallo che contiene la proporzione della popolazione con probabilità del 95% (si veda il [Capitolo 3](../Dati-Normativi.qmd#intervalli-confidenza)). Nell'esempio, l'intervallo per il rango percentile va da `r f2(cred_cr[1])` a `r f2(cred_cr[2])`, un po' più stretto di quello di Clopper-Pearson (da `r f2(lower_cr)` a `r f2(upper_cr)`).
+I suoi quantili 0.025 e 0.975 (in `R`, `qbeta()`) formano un _intervallo di credibilità_ al 95%. A differenza dell'intervallo di confidenza, l'intervallo di credibilità si può interpretare come l'intervallo che contiene la proporzione della popolazione con probabilità del 95% (si veda il [Capitolo 3](../Parte-I/Dati-Normativi.qmd#intervalli-confidenza)). Nell'esempio, l'intervallo per il rango percentile va da `r f2(cred_cr[1])` a `r f2(cred_cr[2])`, un po' più stretto di quello di Clopper-Pearson (da `r f2(lower_cr)` a `r f2(upper_cr)`).
 
 <!-- TODO figura: distribuzione a posteriori Beta(0.5 + x, 0.5 + N - x) con le code del 2.5% evidenziate e i quantili che danno i limiti; esempio ispirato a Crawford con dati simulati (stesso campione delle figure sul percentile), con riquadro dei dati. -->
 
@@ -1147,7 +1147,7 @@ min(m[lower_cp >= p]) == inner_rank        # TRUE
 
 ### Punteggi z e test t di Crawford e Howell: quando convergono {#z-vs-crawford}
 
-Come visto nel [Capitolo 3](../Dati-Normativi.qmd#limiti-punteggi-z), il punteggio $z$ tratta la media $\bar{X}$ e la deviazione standard $s$ del campione normativo come se fossero quelle della popolazione. Crawford e Howell propongono di confrontare il punteggio $x$ di una persona con il campione normativo attraverso un test $t$ modificato, che tiene conto della numerosità $N$ del campione `(\cite{crawford1998comparing})`{=latex}`(Crawford & Howell, 1998)`{=html}:
+Come visto nel [Capitolo 3](../Parte-I/Dati-Normativi.qmd#limiti-punteggi-z), il punteggio $z$ tratta la media $\bar{X}$ e la deviazione standard $s$ del campione normativo come se fossero quelle della popolazione. Crawford e Howell propongono di confrontare il punteggio $x$ di una persona con il campione normativo attraverso un test $t$ modificato, che tiene conto della numerosità $N$ del campione `(\cite{crawford1998comparing})`{=latex}`(Crawford & Howell, 1998)`{=html}:
 
 $$z = \frac{x - \bar{X}}{s} \qquad\qquad t = \frac{x - \bar{X}}{s \sqrt{\frac{N + 1}{N}}} \quad \text{con } N - 1 \text{ gradi di libertà}$$
 
