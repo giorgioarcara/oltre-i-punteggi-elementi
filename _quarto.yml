@@ -1,6 +1,11 @@
 project:
   type: book
-  
+  # Prima di ogni render estrae il codice R dei capitoli della Parte II in
+  # chapters/Parte-II/codice/*.R (file scaricabili dalla versione HTML)
+  pre-render: R/estrai-codice.R
+  resources:
+    - chapters/Parte-II/codice/*.R
+
 filters:
   - filters/date.lua
   - filters/domanda.lua

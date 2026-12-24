@@ -9,10 +9,44 @@ Questo capitolo è in bozza: contenuti, esempi e codice possono cambiare nelle p
 
 Questo capitolo approfondisce alcuni aspetti tecnici dei metodi statistici per i dati normativi introdotti nel [Capitolo 3](../Dati-Normativi.qmd#percentili-non-parametrici). Gli esempi sono accompagnati da blocchi di codice `R` (funzioni di base, più due [funzioni di supporto](#funzioni-supporto) definite all'inizio del capitolo) che replicano i risultati riportati nel testo.
 
+::: {.content-visible when-format="html"}
+Il codice delle figure è nascosto e si può mostrare cliccando su "Codice della figura". Il codice completo del capitolo si può anche scaricare in un unico file `R`, diviso in sezioni come il testo.
+
+[<i class="bi bi-download"></i> Scarica il codice R del capitolo](codice/Dati-Normativi-Approfondimenti.R){.btn .btn-outline-primary .btn-sm download=""}
+:::
+
+::: {.content-hidden when-format="html"}
+In questa versione del libro è riportato solo il codice principale. Il codice completo del capitolo, incluso quello delle figure, è disponibile nella versione online del libro (<https://giorgioarcara.github.io/oip-book>).
+:::
+
+```{r}
+#| label: opzioni-codice
+#| include: false
+#| purl: false
+
+# Ruoli dei blocchi di codice (opts.label):
+# - senza etichetta: codice principale, mostrato in tutte le versioni
+# - figure: codice delle figure, ripiegato in HTML e nascosto in PDF ed EPUB
+# - detail: dettagli tecnici, ripiegati in HTML e nascosti in PDF ed EPUB
+# collapse = TRUE tiene codice e output testuale in un unico blocco
+# ripiegato; fuori dall'HTML l'output testuale (senza il suo codice)
+# viene nascosto.
+html_out <- knitr::is_html_output(excludes = c("epub", "epub2", "epub3"))
+knitr::opts_template$set(
+  figure = list(echo = html_out, collapse = TRUE,
+                results = if (html_out) "markup" else "hide",
+                `code-fold` = TRUE, `code-summary` = "Codice della figura"),
+  detail = list(echo = html_out, collapse = TRUE,
+                results = if (html_out) "markup" else "hide",
+                `code-fold` = TRUE, `code-summary` = "Mostra il codice")
+)
+```
+
 ```{r}
 #| label: setup-approfondimenti-dati-normativi
 #| include: false
 
+# Funzioni per formattare i numeri nel testo
 f1 <- function(v) formatC(v, format = "f", digits = 1)
 f2 <- function(v) formatC(v, format = "f", digits = 2)
 f3 <- function(v) formatC(v, format = "f", digits = 3)
@@ -181,7 +215,7 @@ Prima di ripetere l'estrazione migliaia di volte, guardiamo com'è fatto un sing
 
 ```{r}
 #| label: fig-sim-campione-normale
-#| echo: true
+#| opts.label: figure
 #| fig-cap: "Un campione normativo simulato di 1000 persone, estratto da una popolazione normale con media 20 e deviazione standard 3. La distribuzione è simmetrica. La linea continua indica il vero 5° percentile della popolazione, la linea tratteggiata la soglia z calcolata sulla popolazione: con una distribuzione normale le due linee coincidono."
 #| fig-width: 8
 #| fig-height: 4.5
@@ -237,7 +271,7 @@ round(summary_tab_normal, 2)
 
 ```{r}
 #| label: fig-sim-soglie-normale
-#| echo: true
+#| opts.label: figure
 #| fig-cap: "Distribuzione delle soglie calcolate su 2000 campioni normativi simulati, per tre numerosità del campione (20, 100 e 1000 persone, dall'alto in basso), estratti da una popolazione normale (media 20, deviazione standard 3). In grigio il 5° percentile non parametrico, in blu la soglia calcolata con i punti z (media - 1.645 DS). La linea continua indica il vero 5° percentile della popolazione, la linea tratteggiata la soglia z calcolata sulla popolazione (le due linee coincidono)."
 #| fig-width: 8
 #| fig-height: 10
@@ -315,7 +349,7 @@ Anche in questo caso guardiamo prima com'è fatto un singolo campione estratto d
 
 ```{r}
 #| label: fig-sim-campione
-#| echo: true
+#| opts.label: figure
 #| fig-cap: "Un campione normativo simulato di 1000 persone, estratto dalla popolazione usata nella simulazione (punteggi da 0 a 30, con effetto soffitto). La distribuzione è asimmetrica, con una lunga coda a sinistra. La linea continua indica il vero 5° percentile della popolazione, la linea tratteggiata la soglia z calcolata sulla popolazione: con questa forma della distribuzione, la soglia z è più alta del vero 5° percentile."
 #| fig-width: 8
 #| fig-height: 4.5
@@ -371,7 +405,7 @@ round(summary_tab, 2)
 
 ```{r}
 #| label: fig-sim-soglie
-#| echo: true
+#| opts.label: figure
 #| fig-cap: "Distribuzione delle soglie calcolate su 2000 campioni normativi simulati, per tre numerosità del campione (20, 100 e 1000 persone, dall'alto in basso), estratti da una popolazione con effetto soffitto. In grigio il 5° percentile non parametrico, in blu la soglia calcolata con i punti z (media - 1.645 DS). La linea continua indica il vero 5° percentile della popolazione, la linea tratteggiata la soglia z calcolata sulla popolazione."
 #| fig-width: 8
 #| fig-height: 10
@@ -539,7 +573,7 @@ La @fig-ic-binomiale mostra il ragionamento: i quantili della distribuzione bino
 
 ```{r}
 #| label: fig-ic-binomiale
-#| echo: true
+#| opts.label: figure
 #| fig-cap: "Metodo binomiale per l'intervallo di confidenza al 95% intorno al 5° percentile, nel campione simulato di 120 persone. Le barre sono la distribuzione di $Y$, il numero di persone del campione con un punteggio inferiore al vero 5° percentile, $Y \\sim \\text{Bin}(120,\\; 0.05)$. Le barre blu (da $Y = 2$ a $Y = 11$) contengono il 96.7% della probabilità; le barre grigie sono le due code. Le etichette sotto le barre ai limiti indicano a quale osservazione ordinata corrisponde ciascun limite: $x_{(2)}$ e $x_{(12)}$. Nel riquadro, l'istogramma dei 120 punteggi con l'intervallo (banda blu) e il 5° percentile stimato (linea)."
 #| fig-width: 8
 #| fig-height: 5
@@ -612,7 +646,7 @@ La @fig-ic-bootstrap mostra la distribuzione delle stime bootstrap e come se ne 
 
 ```{r}
 #| label: fig-ic-bootstrap
-#| echo: true
+#| opts.label: figure
 #| fig-cap: "Bootstrap per l'intervallo di confidenza al 95% intorno al 5° percentile, nel campione simulato di 120 persone. L'istogramma mostra le 5000 stime del 5° percentile ottenute dai campioni bootstrap (estratti con reinserimento dal campione normativo). Le stime sotto il quantile 0.025 e sopra il quantile 0.975 (in grigio) sono le due code; i due quantili sono i limiti dell'intervallo. Poiché ogni stima è un punteggio del campione, le stime assumono pochi valori diversi. Nel riquadro, l'istogramma dei 120 punteggi con l'intervallo (banda blu) e il 5° percentile stimato (linea)."
 #| fig-width: 8
 #| fig-height: 5
@@ -733,7 +767,7 @@ L'ampiezza dell'intervallo dipende anche da quale percentile si stima. Nel campi
 
 ```{r}
 #| label: fig-ic-5-mediana
-#| echo: false
+#| opts.label: figure
 #| warning: false
 #| message: false
 #| fig-cap: "Campione normativo simulato di 120 persone, con effetto soffitto (istogramma). Le linee verticali indicano il 5° percentile e la mediana stimati nel campione; le bande colorate i rispettivi intervalli di confidenza al 95%, calcolati con il metodo binomiale. L'intervallo intorno al 5° percentile è più ampio, perché nella coda della distribuzione ci sono poche osservazioni."
@@ -864,7 +898,7 @@ La @fig-ic-tolleranza mostra questa corrispondenza su un campione normativo simu
 
 ```{r}
 #| label: fig-ic-tolleranza
-#| echo: true
+#| opts.label: figure
 #| fig-cap: "Coda sinistra di un campione normativo simulato di 200 persone (istogramma); i trattini sull'asse indicano le 20 osservazioni più basse. Le linee verticali sono i limiti degli intervalli di confidenza per il 5° percentile, calcolati con la distribuzione binomiale: bilaterale al 95% (tratteggiate grigie, 4ª e 17ª osservazione) e bilaterale al 90% (continue blu, 5ª e 16ª), che equivale a due limiti unilaterali al 95%. I triangoli indicano i limiti di tolleranza esterno (E) e interno (I), calcolati con il metodo di Capitani e Laiacona: coincidono con i limiti dell'intervallo al 90%."
 #| fig-width: 8
 #| fig-height: 5.5
@@ -1198,7 +1232,7 @@ round(cbind(sim_crawford,
 
 ```{r}
 #| label: fig-crawford-z
-#| echo: true
+#| opts.label: figure
 #| fig-cap: "Punti z e test t di Crawford e Howell al variare della numerosità del campione normativo (asse orizzontale in scala logaritmica). La linea continua è il valore di $p_t$ calcolato con la formula per una persona con $z = -1.645$ ($p_z = 0.05$, linea tratteggiata): è anche la probabilità che una persona della stessa popolazione del campione normativo venga classificata sotto la soglia del 5% con i punti z. I punti sono le proporzioni osservate nella simulazione (20000 ripetizioni per ciascuna numerosità): in blu con i punti z, in grigio con il test di Crawford e Howell."
 #| fig-width: 8
 #| fig-height: 5
