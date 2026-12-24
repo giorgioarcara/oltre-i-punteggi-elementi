@@ -59,4 +59,4 @@ Rilasciata versione iniziale del libro che include
 - corretti typo ed errori in tutto il Capitolo 3.
 - aggiornata la Figura 1.5 nel Capitolo 1.
 - aggiunto pulsante di download verso le GitHub Releases.
-
+- rinominata la Parte I in "Dai punteggi alle inferenze cliniche"; Parte I e Parte II ora compaiono come parti distinte nell'indice e nella navigazione; Bibliografia spostata alla fine del libro.

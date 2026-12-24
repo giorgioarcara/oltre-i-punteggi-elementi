@@ -22,7 +22,7 @@ Per le psicologhe e gli psicologi alle parole "psicometria" e "statistica" spess
 
 A differenza di altri testi di psicometria disponibili, il libro si focalizza specificamente sull' __applicazione pratica__ delle conoscenze psicometriche e statistiche. 
 
-_Oltre i punteggi_ è concepito come un unico libro articolato in due parti complementari, che corrispondono a due livelli di approfondimento e non a due pubblici rigidamente separati. La **Parte I – Test, misurazione e ragionamento clinico** presenta i concetti necessari per applicazione di psicometria e statistica nella pratica clinica, al fine di scegliere e interpretare i test, privilegiando esempi concreti e conseguenze per la pratica. Include i dettagli tecnici indispensabili, ma evita, quando possibile, di soffermarsi sulle formalizzazioni matematiche e sugli aspetti computazionali più avanzati.
+_Oltre i punteggi_ è concepito come un unico libro articolato in due parti complementari, che corrispondono a due livelli di approfondimento e non a due pubblici rigidamente separati. La **Parte I – Dai punteggi alle inferenze cliniche** presenta i concetti necessari per applicazione di psicometria e statistica nella pratica clinica, al fine di scegliere e interpretare i test, privilegiando esempi concreti e conseguenze per la pratica. Include i dettagli tecnici indispensabili, ma evita, quando possibile, di soffermarsi sulle formalizzazioni matematiche e sugli aspetti computazionali più avanzati.
 
 La **Parte II – Approfondimenti tecnici** approfondisce gli aspetti formali e specialistici degli argomenti trattati, discutendo formule, assunzioni, procedure di stima, simulazioni e codice in `R`. È pensata per chi desidera comprendere più in dettaglio i metodi psicometrici e statistici rilevanti per la neuropsicologia clinica e, in particolare, per chi svolge attività di ricerca, ma non è concepita come un libro autonomo rivolto esclusivamente a ricercatrici e ricercatori.
 
@@ -84,7 +84,7 @@ Per i ringraziamenti personali più estesi, si veda la sezione [**Ringraziamenti
 ### Indice provvisorio
 Di seguito trovi un indice provvisorio del libro. La suddivisione dei contenuti nelle due parti e l'organizzazione dei singoli capitoli potranno essere modificate sulla base dei commenti ricevuti durante il suo sviluppo.
 
-**PARTE I: Test, misurazione e ragionamento clinico**
+**PARTE I: Dai punteggi alle inferenze cliniche**
 
 **Introduzione**
 
@@ -157,7 +157,7 @@ Di seguito trovi un indice provvisorio del libro. La suddivisione dei contenuti 
   * Focus: valutare la validità di costrutto
   * Focus: chiarezza del costrutto o del criterio
 
-**3. Identificare deficit e danni cognitivi (da scrivere)**
+**3. Dati normativi, deficit e peggioramento**
 
   * I concetti di _deficit_ e _peggioramento_ nella valutazione dell'adulto
   * Il concetto di _deficit_ e _peggioramento_ in età evolutiva

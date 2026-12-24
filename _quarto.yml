@@ -35,12 +35,13 @@ book:
             href: https://github.com/giorgioarcara/oltre-i-punteggi-elementi/releases/latest/download/Oltre-i-punteggi.epub
   chapters:
     - index.qmd
-    - chapters/Introduzione.qmd
-    - chapters/Misurazione.qmd
-    - chapters/Validita-Affidabilita.qmd
-    - chapters/Dati-Normativi.qmd
-    - chapters/Bibliografia.qmd
-    - chapters/Temp.qmd
+    - part: "Parte I – Dai punteggi alle inferenze cliniche"
+      chapters:
+      - chapters/Introduzione.qmd
+      - chapters/Misurazione.qmd
+      - chapters/Validita-Affidabilita.qmd
+      - chapters/Dati-Normativi.qmd
+      - chapters/Temp.qmd
     - part: "Parte II – Approfondimenti tecnici"
       chapters:
       - chapters/Parte-II/Dati-Normativi-Approfondimenti.qmd
@@ -51,6 +52,7 @@ book:
       - chapters/Appendici/definizioni.qmd
       - chapters/Appendici/ringraziamenti-pers.qmd
       #- chapters/Appendici/elementi-di-statistica.qmd
+    - chapters/Bibliografia.qmd
   #appendices:
   #  - chapters/Appendici/note-redazione.qmd
   page-navigation: true
@@ -134,6 +136,8 @@ format:
         \renewcommand*{\thepart}{} 
         \renewcommand*{\partname}{} 
         \renewcommand*{\partformat}{}
+        % Le parti non sono numerate: niente spazio riservato al numero nell'indice
+        \DeclareTOCStyleEntry[numwidth=0pt, beforeskip=1.5em plus 1pt]{part}{part}
 
         \usepackage[backend=biber,style=apa]{biblatex}
         \addbibresource{references.bib}  % path corretto al tuo .bib
